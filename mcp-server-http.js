@@ -12,7 +12,7 @@ import {
   CallToolRequestSchema,
   ListToolsRequestSchema,
 } from "@modelcontextprotocol/sdk/types.js";
-import { searchAusTender } from "./lib/search-austender.js";
+import { searchAusTender } from "./frontend/lib/search-austender.ts";
 
 const app = express();
 const PORT = process.env.MCP_PORT || 3001;

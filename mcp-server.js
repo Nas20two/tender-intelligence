@@ -7,7 +7,7 @@
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { ListToolsRequestSchema, CallToolRequestSchema } from "@modelcontextprotocol/sdk/types.js";
-import { searchAusTender } from "./lib/search-austender.js";
+import { searchAusTender } from "./frontend/lib/search-austender.ts";
 
 const server = new Server({
   name: "austender-mcp-server",
