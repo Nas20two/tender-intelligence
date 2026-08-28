@@ -11,7 +11,6 @@ const _geistMono = Geist_Mono({ subsets: ["latin"] });
 export const metadata: Metadata = {
   title: 'Tender Intelligence | AI-Powered Procurement',
   description: 'Enterprise-grade AI tools for government tender discovery, compliance analysis, and procurement intelligence',
-  generator: 'v0.app',
   manifest: '/manifest.json',
   icons: {
     icon: [
@@ -30,6 +29,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
+      <head>
+        {/* Umami Analytics */}
+        <script defer src="https://cloud.umami.is/script.js" data-website-id="ccb85b1d-44ef-4640-982f-693d4fa2395e"></script>
+      </head>
       <body className="font-sans antialiased bg-background text-foreground">
         {/* Top Navigation */}
         <header className="sticky top-0 z-50 w-full border-b bg-white/95 dark:bg-slate-950/95 backdrop-blur supports-[backdrop-filter]:bg-white/60">
@@ -50,21 +53,15 @@ export default function RootLayout({
               <Link href="/te" className="text-muted-foreground hover:text-foreground transition-colors font-medium">
                 Tender Evaluator
               </Link>
+              <Link href="/premium" className="text-muted-foreground hover:text-foreground transition-colors font-medium">
+                Pricing
+              </Link>
               <Link href="/about" className="text-muted-foreground hover:text-foreground transition-colors font-medium">
                 About
               </Link>
-              <Link href="/premium" className="text-blue-600 hover:text-blue-700 transition-colors font-medium flex items-center gap-1">
-                <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" /></svg>
-                Premium
-              </Link>
             </nav>
 
-            <div className="ml-auto flex items-center gap-2 text-xs text-muted-foreground">
-              <span className="inline-flex items-center gap-1">
-                <span className="w-2 h-2 rounded-full bg-green-500" />
-                Node.js + MCP
-              </span>
-            </div>
+            <div className="ml-auto" />
           </div>
         </header>
 

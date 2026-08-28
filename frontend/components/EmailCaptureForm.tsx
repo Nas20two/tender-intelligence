@@ -1,0 +1,59 @@
+"use client"
+
+import { useState } from "react"
+import { Mail, CheckCircle2 } from "lucide-react"
+
+export default function EmailCaptureForm() {
+  const [email, setEmail] = useState("")
+  const [submitted, setSubmitted] = useState(false)
+  const [loading, setLoading] = useState(false)
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!email || !email.includes("@")) return
+    setLoading(true)
+    try {
+      await fetch("/api/lead-capture", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, source: "ti-hero" }),
+      })
+    } catch {
+      // fail silently, capture on next submit
+    }
+    setSubmitted(true)
+    setLoading(false)
+  }
+
+  if (submitted) {
+    return (
+      <div className="flex items-center justify-center gap-2 text-green-600 font-medium py-3">
+        <CheckCircle2 className="w-5 h-5" />
+        You&apos;re in! Check your inbox for a confirmation.
+      </div>
+    )
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-3 max-w-md mx-auto">
+      <div className="relative flex-1">
+        <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+        <input
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          placeholder="you@company.com"
+          required
+          className="w-full pl-10 pr-4 py-3 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+        />
+      </div>
+      <button
+        type="submit"
+        disabled={loading}
+        className="px-6 py-3 bg-blue-600 text-white font-semibold rounded-xl hover:bg-blue-700 transition disabled:opacity-50"
+      >
+        {loading ? "Subscribing..." : "Get Alerts"}
+      </button>
+    </form>
+  )
+}

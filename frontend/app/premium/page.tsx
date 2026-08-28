@@ -1,51 +1,56 @@
 "use client"
 
 import { useState } from "react"
-import { Shield, Check, Sparkles, ArrowRight, Mail } from "lucide-react"
+import { Shield, Sparkles, ArrowRight, Check, Clock, Mail, Bell, Download } from "lucide-react"
 import Link from "next/link"
 
 export default function PremiumPage() {
   const [email, setEmail] = useState('')
+  const [submitted, setSubmitted] = useState(false)
   const [loading, setLoading] = useState(false)
-  const [error, setError] = useState('')
 
-  const handleUpgrade = async () => {
+  const handleJoinWaitlist = async () => {
     if (!email || !email.includes('@')) return
     setLoading(true)
-    setError('')
-
-    // Capture lead (async, don't block checkout)
-    fetch('/api/lead-capture', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email }),
-    }).catch(e => console.error('[TI Lead] Capture failed:', e))
 
     try {
-      const res = await fetch('/api/stripe/create-checkout', {
+      await fetch('/api/lead-capture', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email })
+        body: JSON.stringify({ email, source: 'ti-waitlist' }),
       })
-      const data = await res.json()
-      if (data.url) {
-        window.location.href = data.url
-      } else {
-        setError(data.error || 'Failed to create checkout')
-      }
     } catch (e) {
-      setError('Something went wrong. Please try again.')
+      // Silently fail — email can be captured later
     }
+    setSubmitted(true)
     setLoading(false)
   }
 
-  const features = [
-    { title: 'Unlimited Tender Searches', desc: 'No daily query limits. Search as much as you need.' },
-    { title: 'Weekly Email Alerts', desc: 'Get matching tenders delivered to your inbox every Monday.' },
-    { title: 'Saved Searches & Watchlists', desc: 'Save your search criteria and track tenders over time.' },
-    { title: 'AI-Powered Analysis', desc: 'Deep-dive analysis of tender documents and compliance requirements.' },
-    { title: 'Priority Support', desc: 'Direct email support with 24-hour response time.' },
-    { title: 'Export & Share', desc: 'Export tender data to CSV/PDF and share with your team.' },
+  const upcomingFeatures = [
+    {
+      icon: Bell,
+      title: 'Weekly Email Alerts',
+      desc: 'Get matching tenders delivered to your inbox every Monday.',
+      status: 'Coming soon',
+    },
+    {
+      icon: Clock,
+      title: 'Saved Searches & Watchlists',
+      desc: 'Save your search criteria and track tenders over time.',
+      status: 'Coming soon',
+    },
+    {
+      icon: Download,
+      title: 'Export & Share',
+      desc: 'Export tender data to CSV/PDF and share with your team.',
+      status: 'Coming soon',
+    },
+    {
+      icon: Sparkles,
+      title: 'Deep AI Analysis',
+      desc: 'Advanced win probability, compliance scoring, and deviation detection.',
+      status: 'Coming soon',
+    },
   ]
 
   return (
@@ -53,122 +58,117 @@ export default function PremiumPage() {
       {/* Navigation */}
       <header className="sticky top-0 z-50 w-full border-b bg-white/95 dark:bg-slate-950/95 backdrop-blur">
         <div className="max-w-5xl mx-auto flex h-14 items-center px-4">
-          <Link href="/" className="flex items-center gap-2 font-bold text-sm">
+          <Link href="/tenders" className="flex items-center gap-2 font-bold text-sm">
             <Shield className="w-5 h-5 text-blue-600" />
             Tender Intelligence
           </Link>
           <div className="ml-auto">
-            <Link href="/ti" className="text-sm text-muted-foreground hover:text-foreground">
-              ← Back to Tender Discovery
+            <Link href="/tenders" className="text-sm text-muted-foreground hover:text-foreground">
+              ← Browse Tenders
             </Link>
           </div>
         </div>
       </header>
 
       {/* Hero */}
-      <section className="py-16 px-4 text-center max-w-2xl mx-auto">
+      <section className="py-20 px-4 text-center max-w-2xl mx-auto">
         <div className="inline-flex items-center gap-2 px-3 py-1 bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 rounded-full text-sm font-medium mb-4">
           <Sparkles className="w-4 h-4" />
-          Premium Plan
+          Premium — Coming Soon
         </div>
-        <h1 className="text-4xl font-bold tracking-tight mb-3">
-          Tender Intelligence Premium
+        <h1 className="text-4xl font-bold tracking-tight mb-4">
+          Premium Features Are on the Way
         </h1>
-        <p className="text-lg text-muted-foreground mb-8">
-          Try premium free for 7 days. No upfront payment. Cancel anytime.
+        <p className="text-lg text-muted-foreground mb-8 leading-relaxed">
+          We&apos;re building saved searches, email alerts, and deep AI analysis. 
+          Join the waitlist to be the first to know when they launch.
         </p>
 
-        {/* Pricing Card */}
-        <div className="bg-white dark:bg-slate-900 border rounded-2xl p-8 max-w-sm mx-auto shadow-lg">
-          <div className="text-center mb-6">
-            <span className="text-5xl font-bold">$19</span>
-            <span className="text-lg text-muted-foreground">/month</span>
-            <p className="text-sm text-muted-foreground mt-2">7-day free trial. No payment today.</p>
-          </div>
-
-          <div className="space-y-3 mb-8 text-left">
-            {features.map((f, i) => (
-              <div key={i} className="flex items-start gap-3">
-                <Check className="w-5 h-5 text-green-500 flex-shrink-0 mt-0.5" />
-                <div>
-                  <span className="font-medium text-sm">{f.title}</span>
-                  <p className="text-xs text-muted-foreground">{f.desc}</p>
-                </div>
+        {/* Waitlist CTA */}
+        <div className="bg-white dark:bg-slate-900 border rounded-2xl p-8 max-w-md mx-auto shadow-lg">
+          {!submitted ? (
+            <>
+              <div className="flex items-center justify-center gap-2 mb-6">
+                <Mail className="w-5 h-5 text-blue-600" />
+                <span className="font-semibold text-lg">Join the Waitlist</span>
               </div>
-            ))}
-          </div>
-
-          {/* Email + Subscribe */}
-          <div className="space-y-3">
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@company.com"
-              className="w-full px-4 py-3 border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-              onKeyDown={(e) => e.key === 'Enter' && handleUpgrade()}
-            />
-            <button
-              onClick={handleUpgrade}
-              disabled={!email || loading}
-              className="w-full flex items-center justify-center gap-2 bg-blue-600 text-white font-semibold py-3 px-6 rounded-xl hover:bg-blue-700 transition disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              {loading ? 'Processing...' : (
-                <>
-                  Start 7-Day Free Trial
-                  <ArrowRight className="w-4 h-4" />
-                </>
-              )}
-            </button>
-            {error && <p className="text-sm text-red-500">{error}</p>}
-          </div>
-
-          <p className="text-xs text-center text-muted-foreground mt-4">
-            Secure payment via Stripe. Your subscription supports ongoing development.
-          </p>
+              <p className="text-sm text-muted-foreground mb-6">
+                Get early access and a launch discount when Premium ships.
+              </p>
+              <div className="space-y-3">
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="you@company.com"
+                  className="w-full px-4 py-3 border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  onKeyDown={(e) => e.key === 'Enter' && handleJoinWaitlist()}
+                />
+                <button
+                  onClick={handleJoinWaitlist}
+                  disabled={!email || loading}
+                  className="w-full flex items-center justify-center gap-2 bg-blue-600 text-white font-semibold py-3 px-6 rounded-xl hover:bg-blue-700 transition disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {loading ? 'Joining...' : (
+                    <>
+                      Join the Waitlist
+                      <ArrowRight className="w-4 h-4" />
+                    </>
+                  )}
+                </button>
+              </div>
+            </>
+          ) : (
+            <div className="text-center py-4">
+              <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-green-100 dark:bg-green-900 mb-4">
+                <Check className="w-6 h-6 text-green-600" />
+              </div>
+              <h3 className="font-semibold text-lg mb-2">You&apos;re on the list!</h3>
+              <p className="text-sm text-muted-foreground">
+                We&apos;ll email you at <strong>{email}</strong> when Premium launches.
+              </p>
+            </div>
+          )}
         </div>
       </section>
 
-      {/* Free vs Premium Comparison */}
+      {/* What's Coming */}
       <section className="max-w-3xl mx-auto px-4 pb-20">
-        <h2 className="text-2xl font-bold text-center mb-8">Free vs Premium</h2>
-        <div className="border rounded-xl overflow-hidden">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="bg-muted/50">
-                <th className="p-4 text-left font-medium">Feature</th>
-                <th className="p-4 text-center font-medium">Free</th>
-                <th className="p-4 text-center font-medium bg-blue-50 dark:bg-blue-950">Premium</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr className="border-t">
-                <td className="p-4">Tender searches</td>
-                <td className="p-4 text-center">5/day</td>
-                <td className="p-4 text-center bg-blue-50 dark:bg-blue-950 font-semibold">Unlimited</td>
-              </tr>
-              <tr className="border-t">
-                <td className="p-4">AI-powered analysis</td>
-                <td className="p-4 text-center">Basic</td>
-                <td className="p-4 text-center bg-blue-50 dark:bg-blue-950 font-semibold">Deep analysis</td>
-              </tr>
-              <tr className="border-t">
-                <td className="p-4">Email alerts</td>
-                <td className="p-4 text-center">—</td>
-                <td className="p-4 text-center bg-blue-50 dark:bg-blue-950 font-semibold">Weekly digest</td>
-              </tr>
-              <tr className="border-t">
-                <td className="p-4">Saved searches</td>
-                <td className="p-4 text-center">—</td>
-                <td className="p-4 text-center bg-blue-50 dark:bg-blue-950 font-semibold">Unlimited</td>
-              </tr>
-              <tr className="border-t">
-                <td className="p-4">Data export</td>
-                <td className="p-4 text-center">—</td>
-                <td className="p-4 text-center bg-blue-50 dark:bg-blue-950 font-semibold">CSV/PDF</td>
-              </tr>
-            </tbody>
-          </table>
+        <h2 className="text-2xl font-bold text-center mb-8">What&apos;s Coming in Premium</h2>
+        <div className="grid md:grid-cols-2 gap-4">
+          {upcomingFeatures.map((f, i) => (
+            <div key={i} className="border rounded-xl p-5 hover:shadow-md transition-shadow">
+              <div className="flex items-start gap-3">
+                <div className="p-2 rounded-lg bg-blue-100 dark:bg-blue-900/50">
+                  <f.icon className="w-5 h-5 text-blue-600" />
+                </div>
+                <div>
+                  <h3 className="font-semibold">{f.title}</h3>
+                  <p className="text-sm text-muted-foreground mt-1">{f.desc}</p>
+                  <span className="inline-block mt-2 text-xs font-medium text-amber-600 bg-amber-50 dark:bg-amber-900/30 dark:text-amber-400 px-2 py-0.5 rounded-full">
+                    {f.status}
+                  </span>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-12 text-center">
+          <p className="text-sm text-muted-foreground mb-2">
+            In the meantime, all current features are free to use:
+          </p>
+          <div className="flex flex-wrap justify-center gap-2">
+            <span className="text-xs px-3 py-1 bg-green-50 dark:bg-green-900/30 text-green-700 dark:text-green-400 rounded-full">Unlimited tender search</span>
+            <span className="text-xs px-3 py-1 bg-green-50 dark:bg-green-900/30 text-green-700 dark:text-green-400 rounded-full">AI-powered analysis</span>
+            <span className="text-xs px-3 py-1 bg-green-50 dark:bg-green-900/30 text-green-700 dark:text-green-400 rounded-full">Tender Evaluator</span>
+          </div>
+          <Link
+            href="/ti"
+            className="inline-flex items-center gap-2 text-sm font-medium text-blue-600 hover:text-blue-700 mt-4"
+          >
+            Try the free tools now <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
         </div>
       </section>
     </div>

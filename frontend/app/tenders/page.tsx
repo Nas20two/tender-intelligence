@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { categories, allTenders } from '@/data/tenders';
+import EmailCaptureForm from '@/components/EmailCaptureForm';
 
 export const metadata = {
   title: 'Australian Government Tenders & Procurement Opportunities | Tender Intelligence',
@@ -167,10 +168,21 @@ export default function TendersLanding() {
         </div>
       </section>
 
+      {/* Email Capture */}
+      <section className="bg-white border-y py-12 px-4">
+        <div className="max-w-xl mx-auto text-center">
+          <h2 className="text-2xl font-bold mb-3">Get Weekly Tender Alerts</h2>
+          <p className="text-muted-foreground mb-6">
+            Enter your email and we&apos;ll send you the top 5 tenders matching your business &mdash; free, every Monday.
+          </p>
+          <EmailCaptureForm />
+        </div>
+      </section>
+
       {/* CTA */}
       <section className="bg-blue-600 text-white py-12 px-4 text-center">
         <h2 className="text-2xl font-bold mb-3">Start Finding Tenders Today</h2>
-        <p className="text-blue-100 mb-6 max-w-lg mx-auto">Free to search. Premium features from $19/month. No commitment.</p>
+        <p className="text-blue-100 mb-6 max-w-lg mx-auto">Free to search. No credit card required.</p>
         <Link 
           href="/ti"
           className="inline-flex items-center gap-2 px-8 py-3 bg-white text-blue-700 rounded-lg font-bold text-lg hover:bg-blue-50 transition"

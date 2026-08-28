@@ -122,7 +122,7 @@ Try a different keyword like "cybersecurity", "cloud", "consulting", or "softwar
 // Direct AusTender API call (no MCP needed)
 async function searchAusTenderDirect(keyword: string, daysBack: number): Promise<any[]> {
   // Use a fixed recent date range (API doesn't like future dates)
-  const endDate = new Date('2025-05-19T00:00:00Z');
+  const endDate = new Date();
   const startDate = new Date(endDate);
   startDate.setDate(endDate.getDate() - daysBack);
   
