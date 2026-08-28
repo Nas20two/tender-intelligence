@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Script from 'next/script'
 import { Geist, Geist_Mono } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import { Shield } from "lucide-react"
@@ -29,15 +30,13 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <head>
-        {/* Umami Analytics */}
-        <script defer src="https://cloud.umami.is/script.js" data-website-id="ccb85b1d-44ef-4640-982f-693d4fa2395e"></script>
-      </head>
       <body className="font-sans antialiased bg-background text-foreground">
+        {/* Umami Analytics */}
+        <Script defer src="https://cloud.umami.is/script.js" data-website-id="ccb85b1d-44ef-4640-982f-693d4fa2395e" strategy="afterInteractive" />
         {/* Top Navigation */}
         <header className="sticky top-0 z-50 w-full border-b bg-white/95 dark:bg-slate-950/95 backdrop-blur supports-[backdrop-filter]:bg-white/60">
           <div className="max-w-7xl mx-auto flex h-14 items-center gap-4 px-4">
-            <Link href="/" className="flex items-center gap-2 font-bold text-sm hover:text-blue-600 transition-colors">
+            <Link href="/tenders" className="flex items-center gap-2 font-bold text-sm hover:text-blue-600 transition-colors">
               <Shield className="w-5 h-5 text-blue-600" />
               <span className="hidden sm:inline">Tender Intelligence</span>
               <span className="sm:hidden">TI</span>

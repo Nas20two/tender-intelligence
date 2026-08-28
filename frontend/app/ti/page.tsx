@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useCallback, useEffect } from "react"
+import { useState, useCallback } from "react"
 import { Sidebar } from "@/components/tender-intelligence/sidebar"
 import { AgentChat, Message, AgentStep } from "@/components/tender-intelligence/agent-chat"
 import { ContextPanel, TenderData, ApprovalItem } from "@/components/tender-intelligence/context-panel"
@@ -10,8 +10,7 @@ import { MobileNav } from "@/components/tender-intelligence/mobile-nav"
 import { DesktopBanner } from "@/components/tender-intelligence/desktop-banner"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Button } from "@/components/ui/button"
-import { PanelRightOpen, PanelRightClose, Sparkles } from "lucide-react"
-import Link from "next/link"
+import { PanelRightOpen, PanelRightClose } from "lucide-react"
 
 // Mock tender data matching OCDS standard
 const mockTenderData: TenderData = {
@@ -55,28 +54,9 @@ export default function TenderDiscoveryPage() {
   const [allTenders, setAllTenders] = useState<any[]>([])
   const [approvalItem, setApprovalItem] = useState<ApprovalItem | null>(mockApprovalItem)
   const [rightPanelOpen, setRightPanelOpen] = useState(false)
-  const [isPremium, setIsPremium] = useState(false)
-  const [queryCount, setQueryCount] = useState(0)
-  const [showPremiumBanner, setShowPremiumBanner] = useState(true)
-
-  // Check premium status on mount
-  useEffect(() => {
-    fetch('/api/premium/check')
-      .then(res => res.json())
-      .then(data => {
-        setIsPremium(data.premium)
-      })
-      .catch(() => {})
-  }, [])
 
   const simulateAgentResponse = useCallback(async (userQuery: string) => {
-    // Rate limit free users at 5 queries
-    if (!isPremium && queryCount >= 5) {
-      return
-    }
-
     setIsLoading(true)
-    setQueryCount(prev => prev + 1)
     const timestamp = Date.now()
     const userMessage: Message = { id: `msg_user_${timestamp}`, role: "user", content: userQuery, timestamp: new Date() }
     setMessages(prev => [...prev, userMessage])
@@ -125,7 +105,7 @@ export default function TenderDiscoveryPage() {
     } finally {
       setIsLoading(false)
     }
-  }, [isPremium, queryCount])
+  }, [])
 
   const handleApprove = (id: string) => {
     setApprovalItem(null)
@@ -136,8 +116,6 @@ export default function TenderDiscoveryPage() {
     setApprovalItem(null)
     setMessages(prev => [...prev, { id: `msg_${Date.now()}`, role: "assistant", content: "Email draft rejected. Would you like me to revise the content or generate a different format?", timestamp: new Date() }])
   }
-
-  const remainingQueries = 5 - queryCount
 
   return (
     <>
@@ -152,49 +130,7 @@ export default function TenderDiscoveryPage() {
             {activeNavItem === "about" ? (
               <AboutPage />
             ) : (
-              <>
-                {/* Premium upsell banner */}
-                {!isPremium && showPremiumBanner && queryCount >= 3 && (
-                  <div className="mx-4 mt-4 bg-gradient-to-r from-blue-600 to-indigo-700 rounded-xl p-4 text-white shadow-lg">
-                    <div className="flex items-start justify-between gap-3">
-                      <div>
-                        <div className="flex items-center gap-2 mb-1">
-                          <Sparkles className="w-4 h-4" />
-                          <span className="font-semibold text-sm">Upgrade to Premium</span>
-                        </div>
-                        <p className="text-sm text-blue-100 mb-3">
-                          {queryCount >= 5
-                            ? "You've used all 5 free searches. Start a 7-day free trial for unlimited access."
-                            : `${remainingQueries} free searches remaining. Try premium free for 7 days.`}
-                        </p>
-                        <Link
-                          href="/premium"
-                          className="inline-flex items-center gap-1.5 bg-white text-blue-700 text-sm font-semibold px-4 py-2 rounded-lg hover:bg-blue-50 transition"
-                        >
-                          <Sparkles className="w-3.5 h-3.5" />
-                          Upgrade - $19/mo
-                        </Link>
-                      </div>
-                      <button
-                        onClick={() => setShowPremiumBanner(false)}
-                        className="text-white/60 hover:text-white text-sm"
-                      >
-                        ✕
-                      </button>
-                    </div>
-                  </div>
-                )}
-
-                {/* Premium status indicator */}
-                {isPremium && (
-                  <div className="mx-4 mt-4 flex items-center gap-2 text-xs text-green-600 dark:text-green-400">
-                    <Sparkles className="w-3.5 h-3.5" />
-                    <span className="font-medium">Premium</span>
-                  </div>
-                )}
-
-                <AgentChat messages={messages} isLoading={isLoading} onSendMessage={simulateAgentResponse} />
-              </>
+              <AgentChat messages={messages} isLoading={isLoading} onSendMessage={simulateAgentResponse} />
             )}
           </div>
 

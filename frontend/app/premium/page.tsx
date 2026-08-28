@@ -1,31 +1,10 @@
 "use client"
 
-import { useState } from "react"
-import { Shield, Sparkles, ArrowRight, Check, Clock, Mail, Bell, Download } from "lucide-react"
+import { Shield, Sparkles, ArrowRight, Clock, Bell, Download, Check } from "lucide-react"
 import Link from "next/link"
+import EmailCaptureForm from "@/components/EmailCaptureForm"
 
 export default function PremiumPage() {
-  const [email, setEmail] = useState('')
-  const [submitted, setSubmitted] = useState(false)
-  const [loading, setLoading] = useState(false)
-
-  const handleJoinWaitlist = async () => {
-    if (!email || !email.includes('@')) return
-    setLoading(true)
-
-    try {
-      await fetch('/api/lead-capture', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, source: 'ti-waitlist' }),
-      })
-    } catch (e) {
-      // Silently fail — email can be captured later
-    }
-    setSubmitted(true)
-    setLoading(false)
-  }
-
   const upcomingFeatures = [
     {
       icon: Bell,
@@ -86,49 +65,10 @@ export default function PremiumPage() {
 
         {/* Waitlist CTA */}
         <div className="bg-white dark:bg-slate-900 border rounded-2xl p-8 max-w-md mx-auto shadow-lg">
-          {!submitted ? (
-            <>
-              <div className="flex items-center justify-center gap-2 mb-6">
-                <Mail className="w-5 h-5 text-blue-600" />
-                <span className="font-semibold text-lg">Join the Waitlist</span>
-              </div>
-              <p className="text-sm text-muted-foreground mb-6">
-                Get early access and a launch discount when Premium ships.
-              </p>
-              <div className="space-y-3">
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="you@company.com"
-                  className="w-full px-4 py-3 border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  onKeyDown={(e) => e.key === 'Enter' && handleJoinWaitlist()}
-                />
-                <button
-                  onClick={handleJoinWaitlist}
-                  disabled={!email || loading}
-                  className="w-full flex items-center justify-center gap-2 bg-blue-600 text-white font-semibold py-3 px-6 rounded-xl hover:bg-blue-700 transition disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  {loading ? 'Joining...' : (
-                    <>
-                      Join the Waitlist
-                      <ArrowRight className="w-4 h-4" />
-                    </>
-                  )}
-                </button>
-              </div>
-            </>
-          ) : (
-            <div className="text-center py-4">
-              <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-green-100 dark:bg-green-900 mb-4">
-                <Check className="w-6 h-6 text-green-600" />
-              </div>
-              <h3 className="font-semibold text-lg mb-2">You&apos;re on the list!</h3>
-              <p className="text-sm text-muted-foreground">
-                We&apos;ll email you at <strong>{email}</strong> when Premium launches.
-              </p>
-            </div>
-          )}
+          <p className="text-sm text-muted-foreground mb-6">
+            Get early access and a launch discount when Premium ships.
+          </p>
+          <EmailCaptureForm source="ti-waitlist" />
         </div>
       </section>
 

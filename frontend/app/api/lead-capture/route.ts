@@ -4,7 +4,39 @@ const RESEND_API_KEY = process.env.RESEND_API_KEY || "";
 const LEADS_EMAIL = "ti@nasyhub.com";
 const FROM_EMAIL = "ti@nasyhub.com";
 
-// CORS — allow cross-origin form posts (gbp.nasyhub.com demo, etc.)
+// Simple in-memory rate limiter (per-IP, per-instance)
+const RATE_LIMIT_WINDOW = 60_000; // 1 minute
+const RATE_LIMIT_MAX = 5; // 5 submissions per window
+const hitMap = new Map<string, { count: number; resetAt: number }>();
+
+function getRateLimitKey(req: NextRequest): string {
+  return req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+}
+
+function checkRateLimit(key: string): boolean {
+  const now = Date.now();
+  const entry = hitMap.get(key);
+  if (!entry || now > entry.resetAt) {
+    hitMap.set(key, { count: 1, resetAt: now + RATE_LIMIT_WINDOW });
+    return true;
+  }
+  if (entry.count >= RATE_LIMIT_MAX) return false;
+  entry.count++;
+  return true;
+}
+
+// Clean up stale entries every 100 requests
+let cleanupCounter = 0;
+function cleanup() {
+  cleanupCounter++;
+  if (cleanupCounter % 100 !== 0) return;
+  const now = Date.now();
+  for (const [key, entry] of hitMap) {
+    if (now > entry.resetAt) hitMap.delete(key);
+  }
+}
+
+// CORS — allow cross-origin form posts
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
@@ -17,6 +49,15 @@ export async function OPTIONS() {
 
 export async function POST(req: NextRequest) {
   try {
+    // Rate limiting
+    const rateKey = getRateLimitKey(req);
+    if (!checkRateLimit(rateKey)) {
+      return NextResponse.json(
+        { error: "Too many requests. Try again later." },
+        { status: 429, headers: CORS_HEADERS }
+      );
+    }
+
     const body = await req.json();
     const { email, source } = body;
 
@@ -76,6 +117,7 @@ export async function POST(req: NextRequest) {
       }
     }
 
+    cleanup();
     return NextResponse.json({ success: true }, { headers: CORS_HEADERS });
   } catch (err) {
     console.error("[TI Lead] Error:", err);

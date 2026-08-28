@@ -1,27 +1,33 @@
 "use client"
 
 import { useState } from "react"
-import { Mail, CheckCircle2 } from "lucide-react"
+import { Mail, CheckCircle2, AlertCircle } from "lucide-react"
 
-export default function EmailCaptureForm() {
+export default function EmailCaptureForm({ source = "ti-hero" }: { source?: string }) {
   const [email, setEmail] = useState("")
   const [submitted, setSubmitted] = useState(false)
   const [loading, setLoading] = useState(false)
+  const [error, setError] = useState("")
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!email || !email.includes("@")) return
     setLoading(true)
+    setError("")
     try {
-      await fetch("/api/lead-capture", {
+      const res = await fetch("/api/lead-capture", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, source: "ti-hero" }),
+        body: JSON.stringify({ email, source }),
       })
-    } catch {
-      // fail silently, capture on next submit
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}))
+        throw new Error(body.error || "Failed to subscribe")
+      }
+      setSubmitted(true)
+    } catch (err: any) {
+      setError(err.message || "Something went wrong. Try again.")
     }
-    setSubmitted(true)
     setLoading(false)
   }
 
@@ -29,7 +35,7 @@ export default function EmailCaptureForm() {
     return (
       <div className="flex items-center justify-center gap-2 text-green-600 font-medium py-3">
         <CheckCircle2 className="w-5 h-5" />
-        You&apos;re in! Check your inbox for a confirmation.
+        You&apos;re in! Check your inbox.
       </div>
     )
   }
@@ -54,6 +60,7 @@ export default function EmailCaptureForm() {
       >
         {loading ? "Subscribing..." : "Get Alerts"}
       </button>
+      {error && <p className="text-sm text-red-500 w-full text-center">{error}</p>}
     </form>
   )
 }
