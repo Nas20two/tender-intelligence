@@ -1,10 +1,9 @@
 import { NextResponse } from 'next/server';
 
+import { searchAusTender } from '@/lib/search-austender';
+
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
-
-// AusTender OCDS API - Public, free, no auth required
-const AUSTENDER_API = 'https://api.tenders.gov.au/ocds';
 
 // MCP Server URL - optional, for when running locally
 const MCP_SERVER_URL = process.env.MCP_SERVER_URL;
@@ -42,7 +41,7 @@ export async function POST(req: Request) {
       searchKeyword = userMessage;
     }
 
-    // Try MCP server first (if configured), fallback to direct API
+    // Try MCP server first (if configured), fallback to shared module
     let tenders: any[] = [];
     let usedMcp = false;
 
@@ -64,15 +63,15 @@ export async function POST(req: Request) {
           }
         }
       } catch (mcpError) {
-        console.log("[API] MCP server unavailable, using direct API");
+        console.log("[API] MCP server unavailable, using shared module");
       }
     }
 
-    // Fallback: Call AusTender API directly
+    // Fallback: Use shared search-austender module
     if (tenders.length === 0) {
-      console.log("[API] Calling AusTender API directly");
-      tenders = await searchAusTenderDirect(searchKeyword, 30);
-      console.log("[API] Direct API found", tenders.length, "tenders");
+      console.log("[API] Using shared search-austender module");
+      tenders = await searchAusTender(searchKeyword, 30);
+      console.log("[API] Shared module found", tenders.length, "tenders");
     }
 
     // Build response
@@ -119,79 +118,4 @@ Try a different keyword like "cybersecurity", "cloud", "consulting", or "softwar
   }
 }
 
-// Direct AusTender API call (no MCP needed)
-async function searchAusTenderDirect(keyword: string, daysBack: number): Promise<any[]> {
-  // Use a fixed recent date range (API doesn't like future dates)
-  const endDate = new Date();
-  const startDate = new Date(endDate);
-  startDate.setDate(endDate.getDate() - daysBack);
-  
-  const formatDate = (date: Date) => date.toISOString().split('.')[0] + 'Z'; // Remove milliseconds
-  const startDateStr = formatDate(startDate);
-  const endDateStr = formatDate(endDate);
-  
-  const url = `${AUSTENDER_API}/findByDates/contractPublished/${startDateStr}/${endDateStr}`;
-  
-  console.log("[AusTender] Fetching:", url);
-  
-  const response = await fetch(url);
-  
-  if (!response.ok) {
-    throw new Error(`AusTender API error: ${response.status} ${response.statusText}`);
-  }
-  
-  const data = await response.json();
-  const releases = data.releases || [];
-  
-  let tenders = releases.map((release: any) => {
-    const tender = release.tender || {};
-    const contracts = release.contracts || [];
-    const contract = contracts[0] || {};
-    const awards = release.awards || [];
-    const award = awards[0] || {};
-    
-    // Get supplier name from parties
-    const parties = release.parties || [];
-    const supplier = parties.find((p: any) => p.roles?.includes('supplier'));
-    const procuringEntity = parties.find((p: any) => p.roles?.includes('procuringEntity'));
-    
-    return {
-      CNID: contract.id || release.ocid || "UNKNOWN",
-      Title: contract.title || contract.description || tender.title || "Government Contract",
-      Agency: procuringEntity?.name || release.buyer?.name || "Australian Government",
-      Category: tender.mainProcurementCategory || "Services",
-      PublishedDate: contract.dateSigned || release.date,
-      Value: contract.value?.amount ? `$${parseFloat(contract.value.amount).toLocaleString()} ${contract.value.currency}` : "Not specified",
-      description: contract.description || tender.description || "",
-      status: contract.status || tender.status || "active",
-      ocid: release.ocid,
-      supplier: supplier?.name || "",
-    };
-  });
-  
-  if (keyword && keyword.trim()) {
-    const searchTerm = keyword.toLowerCase().trim();
-    // Check if it looks like a contract ID (starts with CN followed by numbers)
-    const isContractId = searchTerm.startsWith('cn') && /^cn\d+$/.test(searchTerm);
-    console.log(`[Search] Term: "${searchTerm}", IsContractId: ${isContractId}`);
-    
-    tenders = tenders.filter((t: any) => {
-      const cnidLower = t.CNID.toLowerCase();
-      // Exact match for contract IDs, partial match for everything else
-      if (isContractId) {
-        const match = cnidLower === searchTerm;
-        if (match) console.log(`[Search] Exact match: ${t.CNID}`);
-        return match;
-      }
-      return cnidLower.includes(searchTerm) ||
-        t.Title.toLowerCase().includes(searchTerm) ||
-        t.Agency.toLowerCase().includes(searchTerm) ||
-        t.Category.toLowerCase().includes(searchTerm) ||
-        (t.description && t.description.toLowerCase().includes(searchTerm));
-    });
-    
-    console.log(`[Search] Found ${tenders.length} matches for "${searchTerm}"`);
-  }
-  
-  return tenders.slice(0, 10);
-}
+

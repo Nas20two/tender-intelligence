@@ -1,11 +1,10 @@
 #!/usr/bin/env node
 /**
  * Tender Intelligence MCP Server (HTTP/SSE Transport)
- * 
- * This version uses HTTP/SSE transport for deployment compatibility.
- * Run this as a separate service, then the frontend can call it via HTTP.
+ *
+ * Uses the shared search-austender module instead of duplicating
+ * the fetch + parse logic.
  */
-
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { SSEServerTransport } from "@modelcontextprotocol/sdk/server/sse.js";
 import express from "express";
@@ -13,6 +12,7 @@ import {
   CallToolRequestSchema,
   ListToolsRequestSchema,
 } from "@modelcontextprotocol/sdk/types.js";
+import { searchAusTender } from "./lib/search-austender.js";
 
 const app = express();
 const PORT = process.env.MCP_PORT || 3001;
@@ -62,7 +62,7 @@ app.get("/health", (req, res) => {
   res.json({ status: "ok", service: "tender-intelligence-mcp" });
 });
 
-// Direct API endpoint for tender search (simpler HTTP API)
+// Direct API endpoint for tender search
 app.post("/api/search", async (req, res) => {
   try {
     const { keyword = "", daysBack = 30 } = req.body;
@@ -122,9 +122,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
     try {
       const keyword = args.keyword || "";
       const daysBack = args.daysBack || 30;
-      
       const tenders = await searchAusTender(keyword, daysBack);
-      
       return {
         content: [
           {
@@ -148,65 +146,6 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
 
   throw new Error(`Unknown tool: ${name}`);
 });
-
-// AusTender Search Function
-async function searchAusTender(keyword, daysBack = 30) {
-  const today = new Date();
-  const pastDate = new Date(today);
-  pastDate.setDate(today.getDate() - daysBack);
-  
-  const formatDate = (date) => date.toISOString().split('T')[0];
-  const startDate = formatDate(pastDate);
-  const endDate = formatDate(today);
-  
-  const url = `https://api.tenders.gov.au/ocds/findByDates/contractPublished/${startDate}/${endDate}`;
-  
-  console.error(`[AusTender] Fetching: ${url}`);
-  
-  const response = await fetch(url);
-  
-  if (!response.ok) {
-    throw new Error(`AusTender API error: ${response.status} ${response.statusText}`);
-  }
-  
-  const data = await response.json();
-  
-  // Extract releases from OCDS format
-  const releases = data.releases || [];
-  
-  // Filter by keyword if provided
-  let tenders = releases.map(release => {
-    const tender = release.tender || {};
-    const contracts = release.contracts || [];
-    const contract = contracts[0] || {};
-    
-    return {
-      CNID: release.ocid || tender.id || "UNKNOWN",
-      Title: tender.title || "Untitled Tender",
-      Agency: release.buyer?.name || "Unknown Agency",
-      Category: tender.mainProcurementCategory || "Uncategorized",
-      PublishedDate: tender.tenderPeriod?.startDate || release.date,
-      Value: contract.value?.amount ? `$${contract.value.amount.toLocaleString()} ${contract.value.currency}` : 
-             tender.value?.amount ? `$${tender.value.amount.toLocaleString()} ${tender.value.currency}` : "Not specified",
-      description: tender.description || "",
-      status: tender.status || "unknown",
-      ocid: release.ocid,
-    };
-  });
-  
-  if (keyword && keyword.trim()) {
-    const searchTerm = keyword.toLowerCase();
-    tenders = tenders.filter(t => 
-      t.Title.toLowerCase().includes(searchTerm) ||
-      t.Agency.toLowerCase().includes(searchTerm) ||
-      t.Category.toLowerCase().includes(searchTerm) ||
-      (t.description && t.description.toLowerCase().includes(searchTerm))
-    );
-  }
-  
-  console.error(`[AusTender] Found ${tenders.length} tenders`);
-  return tenders.slice(0, 10); // Limit to top 10
-}
 
 // Start HTTP server
 app.listen(PORT, () => {
