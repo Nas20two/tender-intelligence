@@ -18,7 +18,7 @@ const AUSTENDER_API = 'https://api.tenders.gov.au/ocds';
  * @param {Date} date
  * @returns {string}
  */
-function formatDate(date) {
+function formatDate(date: Date) {
   return date.toISOString().split('.')[0] + 'Z';
 }
 
@@ -31,7 +31,7 @@ function formatDate(date) {
  * @param {boolean} [options.exactContractId=false] - If true, treat keyword as exact CNID match.
  * @returns {Promise<Array<object>>} - Array of parsed tender objects.
  */
-export async function searchAusTender(keyword = '', daysBack = 30, options = {}) {
+export async function searchAusTender(keyword = '', daysBack = 30, options: { exactContractId?: boolean } = {}) {
   const { exactContractId = false } = options;
 
   // Calculate date range
@@ -55,7 +55,7 @@ export async function searchAusTender(keyword = '', daysBack = 30, options = {})
   const releases = data.releases || [];
 
   // Parse releases into a flat tender list
-  let tenders = releases.map((release) => {
+  let tenders = releases.map((release: any) => {
     const tender = release.tender || {};
     const contracts = release.contracts || [];
     const contract = contracts[0] || {};
@@ -63,8 +63,8 @@ export async function searchAusTender(keyword = '', daysBack = 30, options = {})
     const award = awards[0] || {};
     const parties = release.parties || [];
 
-    const supplier = parties.find((p) => p.roles?.includes('supplier'));
-    const procuringEntity = parties.find((p) => p.roles?.includes('procuringEntity'));
+    const supplier = parties.find((p: any) => p.roles?.includes('supplier'));
+    const procuringEntity = parties.find((p: any) => p.roles?.includes('procuringEntity'));
 
     return {
       CNID: contract.id || release.ocid || 'UNKNOWN',
@@ -87,7 +87,7 @@ export async function searchAusTender(keyword = '', daysBack = 30, options = {})
     const searchTerm = keyword.toLowerCase().trim();
     const isContractId = exactContractId || (searchTerm.startsWith('cn') && /^cn\d+$/.test(searchTerm));
 
-    tenders = tenders.filter((t) => {
+    tenders = tenders.filter((t: any) => {
       const cnidLower = t.CNID.toLowerCase();
       if (isContractId) {
         return cnidLower === searchTerm;

@@ -5,7 +5,7 @@ export interface SeedTender {
   id: string;
   title: string;
   description: string;
-  category: string;
+  category?: string;
   value: string;
   agency: string;
   closes: string;

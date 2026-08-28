@@ -12,23 +12,23 @@ export const dynamic = 'force-dynamic';
 
 // In-memory evaluation store (same pattern as MCP server)
 // In production this would be backed by KV/store
-const evaluationStore = {};
+const evaluationStore: Record<string, any> = {};
 
 // OpenRouter for LLM-powered analysis generation
 const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY;
 const OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions';
 
-function generateReportSummary(session) {
+function generateReportSummary(session: any) {
   const bidders = Object.keys(session.bidders);
   return {
     totalBidders: bidders.length,
     recommendedBidder: session.scored?.recommended || 'Not scored',
-    totalDeviations: Object.values(session.bidders).reduce((sum, b) => sum + (b.deviations?.length || 0), 0),
-    compliantBidders: Object.values(session.bidders).filter(b => b.compliance?.passedMandatory).length
+    totalDeviations: Object.values(session.bidders).reduce((sum: number, b: any) => sum + (b.deviations?.length || 0), 0),
+    compliantBidders: Object.values(session.bidders).filter((b: any) => b.compliance?.passedMandatory).length
   };
 }
 
-export async function POST(req) {
+export async function POST(req: Request) {
   try {
     // Rate limit: 10 TE API calls per minute per IP
     const rateKey = getRateLimitKey(req);
@@ -56,14 +56,14 @@ export async function POST(req) {
       default:
         return NextResponse.json({ error: `Unknown action: ${action}` }, { status: 400 });
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('[TE API] Error:', error);
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 }
 
 // ── Step 1: Extract Criteria ──────────────────────────────────────
-function handleExtractCriteria(params) {
+function handleExtractCriteria(params: any) {
   const {
     jurisdiction = 'federal', value, entityType,
     category = 'goods_services', tenderTitle, agency
@@ -112,7 +112,7 @@ function handleExtractCriteria(params) {
 }
 
 // ── Step 2: Check Compliance ──────────────────────────────────────
-function handleCheckCompliance(params) {
+function handleCheckCompliance(params: any) {
   const { evaluationId, bidderName, evidence } = params;
   const session = evaluationStore[evaluationId];
   if (!session) {
@@ -120,12 +120,12 @@ function handleCheckCompliance(params) {
   }
 
   const e = evidence || {};
-  const matrix = session.criteria.criteria.map(c => {
+  const matrix = session.criteria.criteria.map((c: any) => {
     const text = (e[c.id] || '').toLowerCase();
-    const patterns = (c.evidencePattern || []).map(p => p.toLowerCase());
-    const hasMatch = patterns.length === 0 || patterns.some(p => {
+    const patterns = (c.evidencePattern || []).map((p: string) => p.toLowerCase());
+    const hasMatch = patterns.length === 0 || patterns.some((p: string) => {
       const words = p.split(/\s+/);
-      const hits = words.filter(w => text.includes(w));
+      const hits = words.filter((w: string) => text.includes(w));
       return hits.length >= Math.ceil(words.length / 2);
     });
 
@@ -142,12 +142,12 @@ function handleCheckCompliance(params) {
     bidder: bidderName, evaluationId, matrix,
     summary: {
       total: matrix.length,
-      compliant: matrix.filter(g => g.status === 'compliant').length,
-      nonCompliant: matrix.filter(g => g.status === 'non_compliant').length,
-      needsReview: matrix.filter(g => g.status === 'needs_human_review').length,
+      compliant: matrix.filter((g: any) => g.status === 'compliant').length,
+      nonCompliant: matrix.filter((g: any) => g.status === 'non_compliant').length,
+      needsReview: matrix.filter((g: any) => g.status === 'needs_human_review').length,
       notApplicable: 0
     },
-    passedMandatory: matrix.filter(g => g.mandatory && g.status === 'non_compliant').length === 0
+    passedMandatory: matrix.filter((g: any) => g.mandatory && g.status === 'non_compliant').length === 0
   };
 
   if (!session.bidders[bidderName]) session.bidders[bidderName] = {};
@@ -157,15 +157,15 @@ function handleCheckCompliance(params) {
 }
 
 // ── Step 3: Detect Deviations ─────────────────────────────────────
-function handleDetectDeviations(params) {
+function handleDetectDeviations(params: any) {
   const { evaluationId, bidderName, evidence } = params;
   const session = evaluationStore[evaluationId];
   if (!session) {
     return NextResponse.json({ error: 'Invalid evaluationId. Run extract_criteria first.' }, { status: 400 });
   }
 
-  const deviations = [];
-  const e = evidence || {};
+  const deviations: any[] = [];
+  const e: Record<string, string> = evidence || {};
 
   for (const [gateId, text] of Object.entries(e)) {
     const lower = (text || '').toLowerCase();
@@ -175,7 +175,7 @@ function handleDetectDeviations(params) {
         gate: gateId, type: 'conditional',
         severity: cond.length > 2 ? 'high' : 'medium',
         description: `Conditional language: "${cond.slice(0, 3).join(', ')}"`,
-        detail: text.substring(0, 200)
+        detail: (text as string).substring(0, 200)
       });
     }
     const exc = ['take exception', 'do not agree', 'unable to comply', 'cannot accept'].filter(m => lower.includes(m));
@@ -183,7 +183,7 @@ function handleDetectDeviations(params) {
       deviations.push({
         gate: gateId, type: 'exception', severity: 'high',
         description: `Exception: "${exc.join(', ')}"`,
-        detail: text.substring(0, 200)
+        detail: (text as string).substring(0, 200)
       });
     }
   }
@@ -203,7 +203,7 @@ function handleDetectDeviations(params) {
 }
 
 // ── Step 4: Score Bids ────────────────────────────────────────────
-function handleScoreBids(params) {
+function handleScoreBids(params: any) {
   const { evaluationId, scores } = params;
   const session = evaluationStore[evaluationId];
   if (!session) {
@@ -213,9 +213,9 @@ function handleScoreBids(params) {
   const criteria = session.criteria.criteria;
   const ranked = Object.entries(scores || {}).map(([name, scoreMap]) => {
     let total = 0;
-    const breakdown = {};
+    const breakdown: Record<string, any> = {};
     for (const c of criteria) {
-      const raw = (scoreMap[c.id] || 0);
+      const raw = ((scoreMap as Record<string, number>)[c.id] || 0);
       const w = c.weight || 5;
       breakdown[c.id] = { name: c.name, raw, weight: w, weighted: (raw / 100) * w };
       total += (raw / 100) * w;
@@ -236,7 +236,7 @@ function handleScoreBids(params) {
 }
 
 // ── Step 5: Generate Report ───────────────────────────────────────
-function handleGenerateReport(params) {
+function handleGenerateReport(params: any) {
   const { evaluationId, format = 'summary' } = params;
   const session = evaluationStore[evaluationId];
   if (!session) {
@@ -244,22 +244,22 @@ function handleGenerateReport(params) {
   }
 
   const c = session.criteria;
-  const report = {
+  const report: Record<string, any> = {
     evaluationId, generatedAt: new Date().toISOString(),
     procurement: {
       title: c.tenderTitle, jurisdiction: c.jurisdiction,
       division: c.division, contractValue: c.contractValue,
       entityType: c.entityType, totalCriteria: c.totalCriteria
     },
-    criteriaBreakdown: c.criteria.map(cr => ({
+    criteriaBreakdown: c.criteria.map((cr: any) => ({
       id: cr.id, name: cr.name, type: cr.type, mandatory: cr.mandatory,
       category: cr.category, weight: cr.weight
     })),
-    bidders: Object.entries(session.bidders).map(([name, data]) => ({
+    bidders: Object.entries(session.bidders).map(([name, data]: [string, any]) => ({
       name,
       compliance: data.compliance || null,
       deviations: data.deviations || [],
-      score: session.scored?.ranked?.find(r => r.name === name) || null
+      score: session.scored?.ranked?.find((r: any) => r.name === name) || null
     })),
     ranking: session.scored?.ranked || [],
     recommendation: session.scored?.recommended || null,
@@ -269,7 +269,8 @@ function handleGenerateReport(params) {
   if (format === 'compliance_matrix') {
     report.complianceMatrix = {};
     for (const [name, data] of Object.entries(session.bidders)) {
-      report.complianceMatrix[name] = data.compliance?.matrix || [];
+      const bd = data as any;
+      report.complianceMatrix[name] = bd.compliance?.matrix || [];
     }
   }
 
@@ -277,7 +278,7 @@ function handleGenerateReport(params) {
 }
 
 // ── LLM-powered analysis ──────────────────────────────────────────
-async function handleLLMAnalysis(params) {
+async function handleLLMAnalysis(params: any) {
   const { evaluationId } = params;
   const session = evaluationStore[evaluationId];
   if (!session) return NextResponse.json({ error: 'Invalid evaluationId.' }, { status: 400 });
@@ -296,12 +297,12 @@ async function handleLLMAnalysis(params) {
     });
   }
 
-  const biddersDesc = Object.entries(session.bidders).map(([name, data]) =>
+  const biddersDesc = Object.entries(session.bidders).map(([name, data]: [string, any]) =>
     `${name}: ${data.compliance?.summary?.compliant || 0}/${data.compliance?.summary?.total || 0} compliant, ${data.deviations?.length || 0} deviations`
   ).join('; ');
 
   try {
-    const response = await fetch(OPENROUTER_URL, {
+    const response = await fetch(OPENROUTER_URL!, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
