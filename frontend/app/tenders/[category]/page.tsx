@@ -108,7 +108,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ categ
               ⏰ {closingSoon.length} tender{closingSoon.length > 1 ? 's' : ''} closing soon
             </p>
             <p className="text-sm text-amber-700">
-              Don't miss the deadline. Premium members get email alerts and AI-powered bid recommendations.
+              Don't miss the deadline. Get email alerts when new tenders match your business.
             </p>
           </div>
         )}
@@ -161,8 +161,8 @@ export default async function CategoryPage({ params }: { params: Promise<{ categ
             Need deeper analysis?
           </h3>
           <p className="text-slate-600 mb-4">
-            Tender Intelligence Premium ($19/month) gives you AI-powered bid analysis, win probability scoring, 
-            compliance checking, and email alerts for new tenders matching your business.
+            Tender Intelligence gives you AI-powered bid analysis, win probability scoring, 
+            compliance checking, and email alerts for new tenders matching your business. All free.
           </p>
           <div className="flex gap-3">
             <Link 
@@ -175,7 +175,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ categ
               href="/premium"
               className="px-5 py-2.5 bg-white border border-blue-200 text-blue-700 rounded-lg font-semibold hover:bg-blue-50 transition"
             >
-              Upgrade to Premium
+              Join the waitlist
             </Link>
           </div>
         </div>
@@ -194,7 +194,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ categ
           </p>
           <h3>Need Help Responding?</h3>
           <p>
-            Tender Intelligence Premium helps you analyse opportunities, assess win probability, and generate 
+            Tender Intelligence helps you analyse opportunities, assess win probability, and generate 
             compliance-ready responses. Start with a free search — no credit card required.
           </p>
         </div>
