@@ -1,18 +1,16 @@
 // ─────────────────────────────────────────────────────────────────
-// TE API Route — Backend bridge to TE MCP core engine
+// TE API Route — Tender Evaluator engine
 // Handles criteria → compliance → deviation → scoring → report
-// Uses the same core engine as the MCP server (stdio) but via HTTP
+// HTTP-only implementation; this is the deployed TE engine.
 // ─────────────────────────────────────────────────────────────────
 
 import { NextResponse } from 'next/server';
 import { checkRateLimit, getRateLimitKey } from '@/lib/rate-limit';
+import { getEvaluation, setEvaluation } from '@/lib/evaluation-store';
+import { generateRiskReport } from '@/lib/reckoner-risk';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
-
-// In-memory evaluation store (same pattern as MCP server)
-// In production this would be backed by KV/store
-const evaluationStore: Record<string, any> = {};
 
 // OpenRouter for LLM-powered analysis generation
 const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY;
@@ -42,17 +40,17 @@ export async function POST(req: Request) {
 
     switch (action) {
       case 'extract_criteria':
-        return handleExtractCriteria(params);
+        return await handleExtractCriteria(params);
       case 'check_compliance':
-        return handleCheckCompliance(params);
+        return await handleCheckCompliance(params);
       case 'detect_deviations':
-        return handleDetectDeviations(params);
+        return await handleDetectDeviations(params);
       case 'score_bids':
-        return handleScoreBids(params);
+        return await handleScoreBids(params);
       case 'generate_report':
-        return handleGenerateReport(params);
+        return await handleGenerateReport(params);
       case 'llm_analyse':
-        return handleLLMAnalysis(params);
+        return await handleLLMAnalysis(params);
       default:
         return NextResponse.json({ error: `Unknown action: ${action}` }, { status: 400 });
     }
@@ -63,7 +61,7 @@ export async function POST(req: Request) {
 }
 
 // ── Step 1: Extract Criteria ──────────────────────────────────────
-function handleExtractCriteria(params: any) {
+async function handleExtractCriteria(params: any) {
   const {
     jurisdiction = 'federal', value, entityType,
     category = 'goods_services', tenderTitle, agency
@@ -106,15 +104,15 @@ function handleExtractCriteria(params: any) {
     agency: agency || 'Australian Government'
   };
 
-  evaluationStore[criteriaId] = { criteria: result, bidders: {}, createdAt: Date.now() };
+  await setEvaluation(criteriaId, { criteria: result, bidders: {}, createdAt: Date.now() });
 
   return NextResponse.json({ result, source: 'engine' });
 }
 
 // ── Step 2: Check Compliance ──────────────────────────────────────
-function handleCheckCompliance(params: any) {
+async function handleCheckCompliance(params: any) {
   const { evaluationId, bidderName, evidence } = params;
-  const session = evaluationStore[evaluationId];
+  const session = await getEvaluation(evaluationId) as any;
   if (!session) {
     return NextResponse.json({ error: 'Invalid evaluationId. Run extract_criteria first.' }, { status: 400 });
   }
@@ -153,13 +151,15 @@ function handleCheckCompliance(params: any) {
   if (!session.bidders[bidderName]) session.bidders[bidderName] = {};
   session.bidders[bidderName].compliance = result;
 
+  await setEvaluation(evaluationId, session);
+
   return NextResponse.json({ result, source: 'engine' });
 }
 
 // ── Step 3: Detect Deviations ─────────────────────────────────────
-function handleDetectDeviations(params: any) {
+async function handleDetectDeviations(params: any) {
   const { evaluationId, bidderName, evidence } = params;
-  const session = evaluationStore[evaluationId];
+  const session = await getEvaluation(evaluationId) as any;
   if (!session) {
     return NextResponse.json({ error: 'Invalid evaluationId. Run extract_criteria first.' }, { status: 400 });
   }
@@ -191,6 +191,8 @@ function handleDetectDeviations(params: any) {
   if (!session.bidders[bidderName]) session.bidders[bidderName] = {};
   session.bidders[bidderName].deviations = deviations;
 
+  await setEvaluation(evaluationId, session);
+
   return NextResponse.json({
     result: {
       bidder: bidderName, evaluationId,
@@ -203,9 +205,9 @@ function handleDetectDeviations(params: any) {
 }
 
 // ── Step 4: Score Bids ────────────────────────────────────────────
-function handleScoreBids(params: any) {
+async function handleScoreBids(params: any) {
   const { evaluationId, scores } = params;
-  const session = evaluationStore[evaluationId];
+  const session = await getEvaluation(evaluationId) as any;
   if (!session) {
     return NextResponse.json({ error: 'Invalid evaluationId. Run extract_criteria first.' }, { status: 400 });
   }
@@ -228,22 +230,30 @@ function handleScoreBids(params: any) {
     };
   });
 
-  ranked.sort((a, b) => b.totalScore - a.totalScore);
+  ranked.sort((a: any, b: any) => b.totalScore - a.totalScore);
   const result = { ranked, recommended: ranked[0]?.name || null };
   session.scored = result;
+
+  await setEvaluation(evaluationId, session);
 
   return NextResponse.json({ result, source: 'engine' });
 }
 
 // ── Step 5: Generate Report ───────────────────────────────────────
-function handleGenerateReport(params: any) {
+async function handleGenerateReport(params: any) {
   const { evaluationId, format = 'summary' } = params;
-  const session = evaluationStore[evaluationId];
+  const session = await getEvaluation(evaluationId) as any;
   if (!session) {
     return NextResponse.json({ error: 'Invalid evaluationId. Run extract_criteria first.' }, { status: 400 });
   }
 
   const c = session.criteria;
+  const bidderNames = Object.keys(session.bidders);
+  const reckonerRisk = generateRiskReport(
+    bidderNames.map((name) => ({ name })),
+    c.jurisdiction
+  );
+
   const report: Record<string, any> = {
     evaluationId, generatedAt: new Date().toISOString(),
     procurement: {
@@ -259,10 +269,12 @@ function handleGenerateReport(params: any) {
       name,
       compliance: data.compliance || null,
       deviations: data.deviations || [],
-      score: session.scored?.ranked?.find((r: any) => r.name === name) || null
+      score: session.scored?.ranked?.find((r: any) => r.name === name) || null,
+      reckonerRisk: reckonerRisk.bidder_risk_summaries.find((r) => r.bidder === name) || null
     })),
     ranking: session.scored?.ranked || [],
     recommendation: session.scored?.recommended || null,
+    reckonerRisk,
     summary: generateReportSummary(session)
   };
 
@@ -280,7 +292,7 @@ function handleGenerateReport(params: any) {
 // ── LLM-powered analysis ──────────────────────────────────────────
 async function handleLLMAnalysis(params: any) {
   const { evaluationId } = params;
-  const session = evaluationStore[evaluationId];
+  const session = await getEvaluation(evaluationId) as any;
   if (!session) return NextResponse.json({ error: 'Invalid evaluationId.' }, { status: 400 });
 
   if (!OPENROUTER_API_KEY) {
