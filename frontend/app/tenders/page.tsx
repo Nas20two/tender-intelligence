@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import { categories, allTenders } from '@/data/tenders';
 import EmailCaptureForm from '@/components/EmailCaptureForm';
@@ -24,6 +25,13 @@ export default function TendersLanding() {
       {/* SEO Hero */}
       <section className="bg-gradient-to-br from-blue-600 to-indigo-700 text-white py-16 px-4">
         <div className="max-w-5xl mx-auto">
+          <div className="flex items-center gap-4 mb-6">
+            <Image src="/ti-logo.jpg" alt="Tender Intelligence" width={64} height={64} className="rounded-xl shadow-lg" />
+            <div>
+              <p className="text-sm font-semibold text-blue-200 uppercase tracking-wider">Tender Intelligence</p>
+              <p className="text-xs text-blue-300">AI-Powered Procurement</p>
+            </div>
+          </div>
           <h1 className="text-3xl md:text-4xl font-bold mb-4">
             Australian Government Tenders & Procurement Opportunities
           </h1>
