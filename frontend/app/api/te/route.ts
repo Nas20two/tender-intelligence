@@ -5,6 +5,7 @@
 // ─────────────────────────────────────────────────────────────────
 
 import { NextResponse } from 'next/server';
+import { checkRateLimit, getRateLimitKey } from '@/lib/rate-limit';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -29,6 +30,13 @@ function generateReportSummary(session) {
 
 export async function POST(req) {
   try {
+    // Rate limit: 10 TE API calls per minute per IP
+    const rateKey = getRateLimitKey(req);
+    const { allowed } = checkRateLimit(rateKey, { maxRequests: 10, windowMs: 60_000 });
+    if (!allowed) {
+      return NextResponse.json({ error: 'Too many requests. Try again in a minute.' }, { status: 429 });
+    }
+
     const body = await req.json();
     const { action, ...params } = body;
 

@@ -5,6 +5,7 @@
 // ─────────────────────────────────────────────────────────────────
 
 import { NextResponse } from 'next/server';
+import { checkRateLimit, getRateLimitKey } from '@/lib/rate-limit';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -13,6 +14,12 @@ const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY;
 const OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions';
 
 export async function POST(req: Request) {
+  // Rate limit: 3 uploads per minute per IP
+  const rateKey = getRateLimitKey(req);
+  const { allowed } = checkRateLimit(rateKey, { maxRequests: 3, windowMs: 60_000 });
+  if (!allowed) {
+    return NextResponse.json({ error: 'Too many requests. Try again in a minute.' }, { status: 429 });
+  }
   try {
     const formData = await req.formData();
     const file = formData.get('file') as File | null;
