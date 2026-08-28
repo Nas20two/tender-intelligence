@@ -16,6 +16,7 @@ import {
 import { Button } from "@/components/ui/button"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 import { Badge } from "@/components/ui/badge"
+import Image from "next/image"
 
 interface SidebarProps {
   activeItem: string
@@ -44,8 +45,8 @@ export function Sidebar({ activeItem, onItemClick, pendingApprovals }: SidebarPr
       >
         {/* Logo */}
         <div className="flex items-center gap-3 p-4 border-b border-sidebar-border">
-          <div className="flex items-center justify-center w-9 h-9 rounded-lg bg-[#2563eb] shrink-0 shadow-sm">
-            <FileText className="w-5 h-5 text-white" />
+          <div className="flex items-center justify-center w-9 h-9 rounded-lg shrink-0 shadow-sm overflow-hidden">
+            <Image src="/ti-logo.jpg" alt="Tender Intelligence" width={36} height={36} className="object-cover" />
           </div>
           {!collapsed && (
             <div className="overflow-hidden">

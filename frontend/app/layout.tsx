@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Script from 'next/script'
 import { Geist, Geist_Mono } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
-import { Shield } from "lucide-react"
+import Image from 'next/image'
 import Link from 'next/link'
 import './globals.css'
 
@@ -15,11 +15,10 @@ export const metadata: Metadata = {
   manifest: '/manifest.json',
   icons: {
     icon: [
-      { url: '/icon-light-32x32.png', media: '(prefers-color-scheme: light)' },
-      { url: '/icon-dark-32x32.png', media: '(prefers-color-scheme: dark)' },
-      { url: '/icon.svg', type: 'image/svg+xml' },
+      { url: '/favicon.png', sizes: '32x32' },
+      { url: '/ti-logo.jpg', sizes: '192x192' },
     ],
-    apple: '/apple-icon.png',
+    apple: '/ti-logo.jpg',
   },
 }
 
@@ -37,7 +36,7 @@ export default function RootLayout({
         <header className="sticky top-0 z-50 w-full border-b bg-white/95 dark:bg-slate-950/95 backdrop-blur supports-[backdrop-filter]:bg-white/60">
           <div className="max-w-7xl mx-auto flex h-14 items-center gap-4 px-4">
             <Link href="/tenders" className="flex items-center gap-2 font-bold text-sm hover:text-blue-600 transition-colors">
-              <Shield className="w-5 h-5 text-blue-600" />
+              <Image src="/ti-logo.jpg" alt="Tender Intelligence" width={28} height={28} className="rounded" />
               <span className="hidden sm:inline">Tender Intelligence</span>
               <span className="sm:hidden">TI</span>
             </Link>
