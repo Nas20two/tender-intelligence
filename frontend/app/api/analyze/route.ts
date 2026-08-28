@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { checkRateLimit, getRateLimitKey } from '@/lib/rate-limit';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -42,6 +43,16 @@ interface AnalysisResult {
 
 export async function POST(req: Request) {
   try {
+    // Rate limit: 5 analyze requests per minute per IP
+    const rateKey = getRateLimitKey(req);
+    const { allowed, remaining } = checkRateLimit(rateKey, { maxRequests: 5, windowMs: 60_000 });
+    if (!allowed) {
+      return NextResponse.json(
+        { error: 'Too many requests. Try again in a minute.' },
+        { status: 429 }
+      );
+    }
+
     const body = await req.json();
     const { tender, query }: { tender: TenderData; query?: string } = body;
 
@@ -136,7 +147,8 @@ Respond ONLY with valid JSON, no markdown formatting.`
     return NextResponse.json({ 
       analysis, 
       source: 'llm',
-      model: ANALYSIS_MODEL
+      model: ANALYSIS_MODEL,
+      rateLimit: { remaining }
     });
 
   } catch (error: any) {
