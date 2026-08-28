@@ -53,7 +53,6 @@ Public tender board with category filtering and search. No login required.
 |-----------|-------------|
 | `mcp-server.js` | Main MCP server for AusTender data fetching |
 | `mcp-server-http.js` | HTTP transport version for cloud deployment |
-| `mcp-server-te.js` | Tender Evaluator MCP server for compliance scoring |
 | `frontend/` | Next.js 16 app (TypeScript, Tailwind, shadcn/ui) |
 | `data/` | Sample tender data for testing |
 | `llm-client.js` | LLM integration for AI analysis |
