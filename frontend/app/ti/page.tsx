@@ -137,10 +137,10 @@ export default function TenderDiscoveryPage() {
           <Button size="sm" onClick={() => setRightPanelOpen(!rightPanelOpen)}
             className="absolute right-4 bottom-20 lg:bottom-4 z-50 bg-blue-600/90 hover:bg-blue-700/90 text-white backdrop-blur-md border border-blue-400/30 shadow-lg">
             {rightPanelOpen ? <PanelRightClose className="w-4 h-4" /> : <PanelRightOpen className="w-4 h-4" />}
-            <span className="ml-2 font-medium">{rightPanelOpen ? 'Hide' : 'Details'}</span>
+            <span className="ml-2 font-medium">{rightPanelOpen ? 'Hide' : 'Context Panel'}</span>
           </Button>
 
-          <div className={`${rightPanelOpen ? 'translate-x-0' : 'translate-x-full lg:translate-x-0 lg:hidden'} fixed lg:static right-0 top-0 h-full w-full sm:w-[400px] lg:w-[480px] shrink-0 border-l border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 z-40 transition-transform duration-300 ease-in-out overflow-hidden shadow-2xl lg:shadow-none`}>
+          <div className={`${rightPanelOpen ? 'translate-x-0' : 'translate-x-full lg:translate-x-0'} fixed lg:static right-0 top-0 h-full w-full sm:w-[400px] lg:w-[480px] shrink-0 border-l border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 z-40 transition-transform duration-300 ease-in-out overflow-hidden shadow-2xl lg:shadow-none`}>
             <div className="lg:hidden flex items-center justify-between p-4 border-b">
               <span className="font-semibold">Tender Details</span>
               <Button variant="ghost" size="sm" onClick={() => setRightPanelOpen(false)}>
