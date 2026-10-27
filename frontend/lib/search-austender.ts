@@ -71,7 +71,13 @@ export async function searchAusTender(
 
   console.error(`[AusTender] Fetching: ${url}`);
 
-  const response = await fetch(url);
+  // Timeout so a hung AusTender request cannot stall SSR or the API route.
+  // (Verified 2026-10-27: endpoint needs no auth key, but CloudFront can be slow;
+  // without this the page render would hang indefinitely on upstream failure.)
+  const response = await fetch(url, {
+    signal: AbortSignal.timeout(15_000),
+    headers: { 'User-Agent': 'tender-intelligence/1.0' },
+  });
   if (!response.ok) {
     throw new Error(`AusTender API error: ${response.status} ${response.statusText}`);
   }

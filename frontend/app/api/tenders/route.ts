@@ -17,7 +17,7 @@ export async function GET(req: Request) {
     const url = new URL(req.url);
     const keyword = url.searchParams.get('q') || '';
     const limit = Math.min(parseInt(url.searchParams.get('limit') || '20', 10), 50);
-    const daysBack = parseInt(url.searchParams.get('days') || '30', 10);
+    const daysBack = Math.max(1, parseInt(url.searchParams.get('days') || '30', 10) || 30);
 
     const tenders = await searchAusTender(keyword, daysBack);
     const limited = tenders.slice(0, limit);
