@@ -5,3 +5,5 @@ dist
 build
 .DS_Store
 lib/search-austender.js
+.vercel
+.env*
