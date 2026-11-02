@@ -20,6 +20,7 @@ import {
 
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
+import EmailCaptureForm from "@/components/EmailCaptureForm"
 import {
   Select,
   SelectContent,
@@ -453,13 +454,8 @@ export default function OpenTendersClient() {
             We&apos;ll email you the top open tenders matching your business —
             free, every Monday.
           </p>
-          <div className="flex items-center justify-center gap-2 pt-2">
-            <Input
-              type="email"
-              placeholder="you@company.com"
-              className="max-w-xs"
-            />
-            <Button>Subscribe</Button>
+          <div className="pt-2">
+            <EmailCaptureForm source="tenders-open-footer" />
           </div>
           <p className="text-xs text-muted-foreground">
             No spam. Unsubscribe anytime.
