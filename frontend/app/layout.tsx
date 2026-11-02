@@ -44,6 +44,9 @@ export default function RootLayout({
               <Link href="/tenders" className="text-muted-foreground hover:text-foreground transition-colors font-medium">
                 Browse Tenders
               </Link>
+              <Link href="/tenders/open" className="text-muted-foreground hover:text-foreground transition-colors font-medium">
+                Open Tenders
+              </Link>
               <Link href="/ti" className="text-muted-foreground hover:text-foreground transition-colors font-medium">
                 AI Search
               </Link>
