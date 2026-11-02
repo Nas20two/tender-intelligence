@@ -80,7 +80,17 @@ export async function POST(req: NextRequest) {
     console.log(`[Lead] New: ${payload.email} (${payload.source})`);
 
     // Send notification via Resend → lands in ti@nasyhub.com (monitored via Agentic Inbox MCP)
-    if (RESEND_API_KEY) {
+    if (!RESEND_API_KEY) {
+      console.error(
+        "[TI Lead] RESEND_API_KEY is not configured — lead NOT delivered. " +
+          `email=${payload.email} source=${leadSource}. Configure the key in the ti-nasyhub Vercel project.`
+      );
+      return NextResponse.json(
+        { error: "Lead capture is temporarily unavailable. Please email ti@nasyhub.com directly." },
+        { status: 503, headers: CORS_HEADERS }
+      );
+    }
+    {
       try {
         const res = await fetch("https://api.resend.com/emails", {
           method: "POST",
