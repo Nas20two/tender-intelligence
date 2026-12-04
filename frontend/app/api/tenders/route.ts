@@ -44,8 +44,11 @@ export async function GET(req: Request) {
     const maxValue = parseOptionalNumber(url.searchParams.get('maxValue'));
     const fromDays = parseOptionalNumber(url.searchParams.get('fromDays')) ?? 150;
     const toDays = parseOptionalNumber(url.searchParams.get('toDays')) ?? 365;
-    const daysBack = parseOptionalNumber(url.searchParams.get('days')) ?? 30;
-    const maxPages = parseOptionalNumber(url.searchParams.get('maxPages')) ?? 4;
+    const daysBack =
+      parseOptionalNumber(url.searchParams.get('daysBack')) ??
+      parseOptionalNumber(url.searchParams.get('days')) ??
+      30;
+    const maxPages = parseOptionalNumber(url.searchParams.get('maxPages')) ?? 10;
     const limit = Math.max(1, Math.min(parseOptionalNumber(url.searchParams.get('limit')) ?? 20, 100));
 
     const result = await searchAusTenderVerified({
@@ -79,9 +82,13 @@ export async function GET(req: Request) {
       categories: categoryCounts,
       gateStats: result.gateStats,
       pagination: {
+        recordsScanned: result.recordsScanned,
         pagesFetched: result.pages,
         truncated: result.truncated,
         truncatedWindows: result.truncatedWindows,
+        coverageNote: result.truncated
+          ? `Partial scan: scanned ${result.recordsScanned} OCDS records across ${result.pages} page(s). Window-ordered discovery may omit later records — widen maxPages (up to 50), narrow fromDays/toDays, or pass an exact CN ID in q for direct findById lookup.`
+          : `Complete scan: ${result.recordsScanned} OCDS records across ${result.pages} page(s).`,
       },
       appliedFilters: {
         q: q || search || null,

@@ -141,6 +141,14 @@ test('filterTenderRows supports q, search alias, supplier, agency, and minValue 
   assert.equal(filterTenderRows([r1, r2], { agency: 'IP Australia' }).length, 1);
   assert.equal(filterTenderRows([r1, r2], { minValue: 500000 }).length, 1);
   assert.equal(filterTenderRows([r1, r2], { q: 'CN4205063-A1' }).length, 1);
+
+  const cyberSpaced = normalizeOcdsRelease({
+    ocid: 'ocds-3',
+    buyer: { name: 'eSafety' },
+    parties: [{ id: 'S3', name: 'Cyber Co', roles: ['supplier'] }],
+    contracts: [{ id: 'CN4288178', title: 'Cyber Security Advisory', value: { amount: 150000 } }],
+  });
+  assert.equal(filterTenderRows([cyberSpaced], { q: 'cybersecurity' }).length, 1);
 });
 
 test('renderNasyhubReportHtml enforces nasyhub-only branding and clickable findById links', () => {

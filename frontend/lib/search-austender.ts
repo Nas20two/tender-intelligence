@@ -46,6 +46,7 @@ export interface LegacyTenderRecord {
 export interface SearchAusTenderMeta {
   tenders: LegacyTenderRecord[];
   gateStats: GateStats;
+  recordsScanned: number;
   pages: number;
   truncated: boolean;
   truncatedWindows: string[];
@@ -99,6 +100,7 @@ export async function searchAusTenderVerified(opts: {
     return {
       tenders: kept.map(toLegacyRecord),
       gateStats,
+      recordsScanned: rows.length,
       pages: 1,
       truncated: false,
       truncatedWindows: [],
@@ -130,8 +132,8 @@ export async function searchAusTenderVerified(opts: {
     dateType,
     from,
     to,
-    chunkDays: mode === 'expiring' ? 14 : 15,
-    maxPages: Math.max(1, Math.min(opts.maxPages ?? 4, 25)),
+    chunkDays: mode === 'expiring' ? 14 : 30,
+    maxPages: Math.max(1, Math.min(opts.maxPages ?? 10, 50)),
   });
 
   const { kept, gateStats } = applyAccuracyGate(discovered.rows);
@@ -151,6 +153,7 @@ export async function searchAusTenderVerified(opts: {
   return {
     tenders: filtered.slice(0, limit).map(toLegacyRecord),
     gateStats,
+    recordsScanned: discovered.recordsScanned,
     pages: discovered.pages,
     truncated: discovered.truncated,
     truncatedWindows: discovered.truncatedWindows,

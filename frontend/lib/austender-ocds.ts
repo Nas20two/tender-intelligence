@@ -108,6 +108,7 @@ export interface TenderFilterOptions {
 
 export interface DiscoveryResult {
   rows: VerifiedTenderRow[];
+  recordsScanned: number;
   pages: number;
   windowsScanned: number;
   truncated: boolean;
@@ -397,6 +398,23 @@ export function applyAccuracyGate(rows: VerifiedTenderRow[]): {
 }
 
 /**
+ * Expand common procurement keyword variants (e.g., "cybersecurity" <-> "cyber security" <-> "cyber")
+ * so spaced/unspaced compound terms never miss real AusTender records.
+ */
+export function expandKeywordVariants(keyword: string): string[] {
+  const k = cleanText(keyword).toLowerCase();
+  if (!k) return [];
+  if (k === 'cyber' || k === 'cybersecurity' || k === 'cyber security') {
+    return ['cybersecurity', 'cyber security', 'cyber'];
+  }
+  const variants = new Set<string>([k]);
+  if (k.includes(' ')) {
+    variants.add(k.replace(/\s+/g, ''));
+  }
+  return Array.from(variants);
+}
+
+/**
  * Filter normalized rows using honest, explicit query parameters:
  * `q` / `search`, `supplier`, `agency`, `category`, `minValue`, `maxValue`.
  */
@@ -405,6 +423,7 @@ export function filterTenderRows(
   filters: TenderFilterOptions = {}
 ): VerifiedTenderRow[] {
   const keyword = cleanText(filters.q || filters.search || '').toLowerCase();
+  const keywordVariants = expandKeywordVariants(keyword);
   const supplierTerm = cleanText(filters.supplier || '').toLowerCase();
   const agencyTerm = cleanText(filters.agency || '').toLowerCase();
   const categoryTerm = cleanText(filters.category || '').toLowerCase();
@@ -419,7 +438,7 @@ export function filterTenderRows(
         if (cnLower !== keyword && !cnLower.startsWith(`${keyword}-`)) return false;
       } else {
         const hay = `${cnLower} ${row.ocid.toLowerCase()} ${row.title.toLowerCase()} ${row.description.toLowerCase()} ${row.agency.toLowerCase()} ${row.supplier.toLowerCase()} ${row.category.toLowerCase()}`;
-        if (!hay.includes(keyword)) return false;
+        if (!keywordVariants.some((v) => hay.includes(v))) return false;
       }
     }
 
@@ -493,6 +512,7 @@ export async function discoverOcdsContracts(opts: {
 
   const deduped = new Map<string, VerifiedTenderRow>();
   let totalPages = 0;
+  let recordsScanned = 0;
   let truncated = false;
   const truncatedWindows: string[] = [];
 
@@ -508,6 +528,7 @@ export async function discoverOcdsContracts(opts: {
       const payload = await fetchJsonWithRetry(url, { timeoutMs: opts.timeoutMs ?? 15_000 });
       const releases: any[] = payload?.releases || [];
       totalPages++;
+      recordsScanned += releases.length;
 
       for (const rel of releases) {
         const row = normalizeOcdsRelease(rel, { fetchedAt, verifiedVia: 'discovery' });
@@ -531,6 +552,7 @@ export async function discoverOcdsContracts(opts: {
 
   return {
     rows: Array.from(deduped.values()),
+    recordsScanned,
     pages: totalPages,
     windowsScanned: windows.length,
     truncated,

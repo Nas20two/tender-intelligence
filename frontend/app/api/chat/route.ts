@@ -1,53 +1,48 @@
 import { NextResponse } from 'next/server';
-
-import { searchAusTender } from '@/lib/search-austender';
+import { searchAusTenderVerified, type LegacyTenderRecord } from '@/lib/search-austender';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-// MCP Server URL - optional, for when running locally
 const MCP_SERVER_URL = process.env.MCP_SERVER_URL;
 
 export async function POST(req: Request) {
   try {
     const body = await req.json();
-    const { message } = body;
-
-    console.log("[API] Received query:", message);
-    
-    // Extract keyword from user message
+    const message = typeof body?.message === 'string' ? body.message : '';
     const userMessage = message.toLowerCase().trim();
-    let searchKeyword = "";
-    
-    // Check if it's a contract ID search (starts with CN followed by numbers)
-    // Remove any whitespace and normalize for contract ID matching
+    let searchKeyword = '';
+
     const normalizedMessage = userMessage.replace(/\s/g, '');
-    const isContractId = normalizedMessage.startsWith('cn') && /^cn\d+$/i.test(normalizedMessage);
-    
+    const isContractId = /^cn\d+(-a\d+)?$/i.test(normalizedMessage);
+
     if (isContractId) {
-      // Pass the contract ID directly for exact matching (lowercase for consistent comparison)
-      searchKeyword = normalizedMessage.toLowerCase();
-    } else if (userMessage.includes("cyber")) searchKeyword = "cybersecurity";
-    else if (userMessage.includes("cloud")) searchKeyword = "cloud";
-    else if (userMessage.includes("health")) searchKeyword = "health";
-    else if (userMessage.includes("infrastructure")) searchKeyword = "infrastructure";
-    else if (userMessage.includes("consult")) searchKeyword = "consulting";
-    else if (userMessage.includes("software")) searchKeyword = "software";
-    else if (userMessage.includes("it ")) searchKeyword = "IT";
-    else if (userMessage === "find all tenders" || userMessage === "show all" || userMessage === "all tenders") {
-      searchKeyword = ""; // Empty keyword returns all
+      searchKeyword = normalizedMessage.toUpperCase();
+    } else if (userMessage.includes('cyber')) searchKeyword = 'cybersecurity';
+    else if (userMessage.includes('cloud')) searchKeyword = 'cloud';
+    else if (userMessage.includes('health')) searchKeyword = 'health';
+    else if (userMessage.includes('infrastructure')) searchKeyword = 'infrastructure';
+    else if (userMessage.includes('consult')) searchKeyword = 'consulting';
+    else if (userMessage.includes('software')) searchKeyword = 'software';
+    else if (userMessage.includes('it ')) searchKeyword = 'IT';
+    else if (
+      userMessage === 'find all tenders' ||
+      userMessage === 'show all' ||
+      userMessage === 'all tenders'
+    ) {
+      searchKeyword = '';
     } else {
-      // For any other search (like contract titles), use the raw message for partial matching
       searchKeyword = userMessage;
     }
 
-    // Try MCP server first (if configured), fallback to shared module
-    let tenders: any[] = [];
+    let tenders: LegacyTenderRecord[] = [];
+    let recordsScanned = 0;
+    let pagesFetched = 0;
+    let truncated = false;
     let usedMcp = false;
 
     if (MCP_SERVER_URL) {
       try {
-        console.log("[API] Trying MCP server at:", MCP_SERVER_URL);
         const headers: Record<string, string> = { 'Content-Type': 'application/json' };
         if (process.env.MCP_AUTH_TOKEN) {
           headers['Authorization'] = `Bearer ${process.env.MCP_AUTH_TOKEN}`;
@@ -61,66 +56,87 @@ export async function POST(req: Request) {
 
         if (mcpResponse.ok) {
           const mcpData = await mcpResponse.json();
-          if (mcpData.success) {
-            tenders = mcpData.tenders || [];
+          if (mcpData.success && Array.isArray(mcpData.tenders) && mcpData.tenders.length > 0) {
+            tenders = mcpData.tenders;
+            recordsScanned = tenders.length;
+            pagesFetched = 1;
             usedMcp = true;
-            console.log("[API] Used MCP server, found", tenders.length, "tenders");
           }
         }
-      } catch (mcpError) {
-        console.log("[API] MCP server unavailable, using shared module");
+      } catch {
+        // Fall through to direct verified OCDS engine
       }
     }
 
-    // Fallback: Use shared search-austender module
-    if (tenders.length === 0) {
-      console.log("[API] Using shared search-austender module");
-      tenders = await searchAusTender(searchKeyword, 30);
-      console.log("[API] Shared module found", tenders.length, "tenders");
+    if (!usedMcp) {
+      const result = await searchAusTenderVerified({
+        mode: 'published',
+        daysBack: 30,
+        maxPages: 25,
+        limit: 50,
+        filters: { q: searchKeyword },
+      });
+      tenders = result.tenders;
+      recordsScanned = result.recordsScanned;
+      pagesFetched = result.pages;
+      truncated = result.truncated;
     }
 
-    // Build response
-    let agentResponse = "";
-    let rawData = null;
+    const coverageTag = truncated
+      ? `partial scan: ${recordsScanned.toLocaleString('en-AU')} OCDS records across ${pagesFetched} pages of the 30-day window`
+      : `complete scan: ${recordsScanned.toLocaleString('en-AU')} OCDS records across ${pagesFetched} page(s)`;
+
+    let agentResponse = '';
+    let rawData: LegacyTenderRecord | null = null;
 
     if (tenders.length > 0) {
       const topTender = tenders[0];
       rawData = topTender;
-      
-      agentResponse = `I found ${tenders.length} matching tender${tenders.length > 1 ? 's' : ''} via AusTender!
+      const previewList = tenders
+        .slice(0, 5)
+        .map(
+          (t) =>
+            `- **${t.CNID}** — ${t.Title} (${t.Agency} · ${t.Value || 'Value N/A'})`
+        )
+        .join('\n');
 
-**${topTender.Title}**
-- **Agency:** ${topTender.Agency}
-- **Category:** ${topTender.Category}
-- **Published:** ${topTender.PublishedDate ? new Date(topTender.PublishedDate).toLocaleDateString() : 'N/A'}
-- **Value:** ${topTender.Value || 'Not specified'}
-
-${tenders.length > 1 ? `*Plus ${tenders.length - 1} more matching tenders.*\n\n` : ''}I've populated the details in the **Context Panel** for your review.`;
+      agentResponse = `Found **${tenders.length}** matching Federal contract${tenders.length > 1 ? 's' : ''} (${coverageTag}).\n\n${previewList}\n\n${
+        tenders.length > 5 ? `*Showing top 5 of ${tenders.length} matches.* ` : ''
+      }${
+        truncated
+          ? 'Note: this 30-day window has additional pages beyond the scan cap; use an exact CN ID (e.g. `CN4205063-A1`) for direct `findById` lookup. '
+          : ''
+      }Details for **${topTender.CNID}** are loaded in the **Context Panel**.`;
+    } else if (truncated) {
+      agentResponse = `Scanned the most recent **${recordsScanned.toLocaleString('en-AU')} OCDS records** (${pagesFetched} pages — **partial** 30-day window) and found **0 matches** for "${searchKeyword || 'any'}" within that slice.\n\nBecause the 30-day AusTender window contains additional pages beyond this scan cap, matching contracts may exist outside the scanned slice. Try a broader term (e.g. "cyber", "cloud", "consulting") or enter an exact CN ID (e.g. \`CN4205063-A1\`) for a direct \`findById\` lookup.`;
     } else {
-      agentResponse = `I connected to AusTender but couldn't find any recent tenders matching "${searchKeyword || 'any'}" in the last 30 days.
-
-Try a different keyword like "cybersecurity", "cloud", "consulting", or "software".`;
+      agentResponse = `Scanned all **${recordsScanned.toLocaleString('en-AU')} OCDS records** (${pagesFetched} page(s)) in the last 30 days and found 0 verified matches for "${searchKeyword || 'any'}".\n\nTry a broader keyword (e.g. "cyber", "cloud", "consulting") or an exact CN ID (e.g. \`CN4205063-A1\`).`;
     }
 
     return NextResponse.json({
       role: 'assistant',
       content: agentResponse,
-      rawData: rawData,
+      rawData,
       allTenders: tenders,
+      pagination: {
+        recordsScanned,
+        pagesFetched,
+        truncated,
+      },
       steps: [
-        { id: "1", status: "complete", label: "Parsed query parameters" },
-        { id: "2", status: "complete", label: usedMcp ? "Connected to MCP server" : "Connected to AusTender API" },
-        { id: "3", status: "complete", label: `Fetched ${tenders.length} OCDS records` },
-        { id: "4", status: "complete", label: "Drafted summary" }
-      ]
+        { id: '1', status: 'complete', label: `Parsed query (${searchKeyword || 'all'})` },
+        { id: '2', status: 'complete', label: usedMcp ? 'Connected to MCP server' : 'Connected to AusTender OCDS API' },
+        {
+          id: '3',
+          status: 'complete',
+          label: `Scanned ${recordsScanned.toLocaleString('en-AU')} OCDS records (${pagesFetched}p${truncated ? ' — partial' : ''}) · ${tenders.length} match${tenders.length === 1 ? '' : 'es'}`,
+        },
+        { id: '4', status: 'complete', label: 'Formatted verified summary' },
+      ],
     });
-
-  } catch (error: any) {
-    console.error("[API] Error:", error);
-    return NextResponse.json({ 
-      error: error.message 
-    }, { status: 500 });
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : 'Unexpected search error';
+    console.error('[API Chat] Error:', message);
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }
-
-
