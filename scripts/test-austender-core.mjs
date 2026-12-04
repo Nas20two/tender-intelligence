@@ -10,9 +10,12 @@ import {
   chunkDateRange,
   classifyFederalCprDivision,
   filterTenderRows,
+  getBaseCnId,
+  isMoreRecentRow,
   normalizeOcdsRelease,
   renderNasyhubReportHtml,
   resolveValue,
+  selectLatestNormalizedRow,
   toAmount,
 } from '../frontend/lib/austender-ocds.ts';
 
@@ -176,6 +179,71 @@ test('renderNasyhubReportHtml enforces nasyhub-only branding and clickable findB
   assert.ok(html.includes('https://api.tenders.gov.au/ocds/findById/CN4205063-A1'));
   assert.ok(html.includes('contracts[].value'));
   assert.equal(/zeroth/i.test(html), false, 'Report HTML must never contain Zeroth+1 branding');
+});
+
+test('CN3877165 regression: discovery dedupe and findById emit identical latest-amendment value + valueSource', () => {
+  // Exact 2-release structure returned by api.tenders.gov.au/ocds/findById/CN3877165
+  const baseRelease = {
+    ocid: 'prod-e7b0546b3fe642ce90b252aadb2da301',
+    id: 'prod-e7b0546b3fe642ce90b252aadb2da301-base',
+    date: '2022-05-26T05:09:25Z',
+    tag: ['contract'],
+    buyer: { name: 'Services Australia' },
+    parties: [
+      { id: 'P1', name: 'Services Australia', roles: ['procuringEntity'] },
+      { id: 'S1', name: 'Consulting Co Pty Ltd', roles: ['supplier'] },
+    ],
+    awards: [{ id: 'CN3877165-aw', suppliers: [{ id: 'S1', name: 'Consulting Co Pty Ltd' }] }],
+    contracts: [{
+      id: 'CN3877165',
+      title: 'Consulting Services',
+      status: 'active',
+      value: { amount: '10589131.00', currency: 'AUD' },
+      period: { startDate: '2022-05-08T14:00:00Z', endDate: '2027-05-21T14:00:00Z' },
+      amendments: [],
+    }],
+  };
+
+  const amendedRelease = {
+    ...baseRelease,
+    id: 'prod-e7b0546b3fe642ce90b252aadb2da301-amend1',
+    date: '2026-07-20T02:41:40Z',
+    tag: ['contractAmendment'],
+    contracts: [{
+      ...baseRelease.contracts[0],
+      value: { amount: '13080691.25', currency: 'AUD' },
+      amendments: [{ date: '2026-07-20T02:41:40Z', id: '1' }],
+    }],
+  };
+
+  // Path 1: findById multi-release resolution (base first, amendment second)
+  const fromFindById = selectLatestNormalizedRow([baseRelease, amendedRelease], { verifiedVia: 'findById' });
+  // Path 2: discovery dedupe (both orders: base->amend AND amend->base)
+  const rowBase = normalizeOcdsRelease(baseRelease, { verifiedVia: 'discovery' });
+  const rowAmend = normalizeOcdsRelease(amendedRelease, { verifiedVia: 'discovery' });
+  const discoveryOrderA = isMoreRecentRow(rowAmend, rowBase) ? rowAmend : rowBase;
+  const discoveryOrderB = isMoreRecentRow(rowBase, rowAmend) ? rowBase : rowAmend;
+
+  assert.equal(getBaseCnId('CN3877165-A1'), 'CN3877165');
+  assert.equal(fromFindById.value, 13080691.25);
+  assert.equal(fromFindById.valueSource, 'contracts[].value');
+  assert.equal(discoveryOrderA.value, fromFindById.value);
+  assert.equal(discoveryOrderA.valueSource, fromFindById.valueSource);
+  assert.equal(discoveryOrderB.value, fromFindById.value);
+  assert.equal(discoveryOrderB.valueSource, fromFindById.valueSource);
+
+  // Downward amendment: newer amendment with LOWER value must still win over older higher value
+  const downwardAmend = {
+    ...amendedRelease,
+    date: '2026-09-01T00:00:00Z',
+    contracts: [{
+      ...amendedRelease.contracts[0],
+      value: { amount: '9500000.00', currency: 'AUD' },
+      amendments: [{ id: '1' }, { id: '2' }],
+    }],
+  };
+  const latestDownward = selectLatestNormalizedRow([baseRelease, amendedRelease, downwardAmend]);
+  assert.equal(latestDownward.value, 9500000);
 });
 
 console.log(`\nAll ${passed} tests passed.`);

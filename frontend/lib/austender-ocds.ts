@@ -59,6 +59,8 @@ export interface VerifiedTenderRow {
   description: string;
   category: string;
   isAmendment: boolean;
+  amendmentCount: number;
+  releaseDate: string | null;
 
   // Money (never guessed)
   value: number | null;
@@ -314,6 +316,14 @@ export function normalizeOcdsRelease(
     ? Math.round((new Date(end).getTime() - Date.now()) / 86_400_000)
     : null;
 
+  const contractAmendments = Array.isArray(contract?.amendments) ? contract.amendments.length : 0;
+  const suffixMatch = cnId.match(/-A(\d+)$/i);
+  const suffixNum = suffixMatch ? parseInt(suffixMatch[1], 10) : 0;
+  const tags: string[] = Array.isArray(release?.tag) ? release.tag : [];
+  const hasAmendmentTag = tags.some((t) => String(t).toLowerCase().includes('amendment'));
+  const amendmentCount = Math.max(contractAmendments, suffixNum, hasAmendmentTag ? 1 : 0);
+  const releaseDate = cleanText(release?.date) || null;
+
   return {
     cnId,
     ocid,
@@ -331,7 +341,9 @@ export function normalizeOcdsRelease(
     title,
     description,
     category,
-    isAmendment: /-A\d+$/i.test(cnId),
+    isAmendment: amendmentCount > 0 || /-A\d+$/i.test(cnId),
+    amendmentCount,
+    releaseDate,
 
     value,
     currency,
@@ -491,7 +503,53 @@ async function fetchJsonWithRetry(
 }
 
 /**
+ * Canonical base CN ID (strips `-A1`, `-A2`, `-A4` amendment suffix) for deduplication.
+ */
+export function getBaseCnId(cnId: string): string {
+  return cleanText(cnId).replace(/-A\d+$/i, '').toUpperCase();
+}
+
+/**
+ * Canonical recency comparator — ONE rule shared by both discovery (`findByDates`)
+ * and exact resolution (`findById`):
+ *   1. Higher `amendmentCount` (e.g. `-A4` > `-A1` > base) wins
+ *   2. Newer `releaseDate` timestamp wins (handles downward value amendments cleanly)
+ *   3. Row with a resolved monetary `value` beats `null` on ties
+ */
+export function isMoreRecentRow(candidate: VerifiedTenderRow, existing: VerifiedTenderRow): boolean {
+  if (candidate.amendmentCount !== existing.amendmentCount) {
+    return candidate.amendmentCount > existing.amendmentCount;
+  }
+  const candTs = candidate.releaseDate ? Date.parse(candidate.releaseDate) : 0;
+  const existTs = existing.releaseDate ? Date.parse(existing.releaseDate) : 0;
+  if (Number.isFinite(candTs) && Number.isFinite(existTs) && candTs !== existTs) {
+    return candTs > existTs;
+  }
+  if (candidate.value != null && existing.value == null) return true;
+  return false;
+}
+
+/**
+ * Pick the single authoritative latest release from an OCDS `releases[]` array.
+ */
+export function selectLatestNormalizedRow(
+  releases: any[],
+  opts: { fetchedAt?: string; verifiedVia?: 'discovery' | 'findById'; fallbackCnId?: string } = {}
+): VerifiedTenderRow | null {
+  if (!Array.isArray(releases) || releases.length === 0) return null;
+  let best: VerifiedTenderRow | null = null;
+  for (const rel of releases) {
+    const row = normalizeOcdsRelease(rel, opts);
+    if (!best || isMoreRecentRow(row, best)) {
+      best = row;
+    }
+  }
+  return best;
+}
+
+/**
  * Stage 1 (Discovery): Fetch paginated releases across chunked date windows.
+ * Deduplicates per base CN ID using the canonical `isMoreRecentRow` rule.
  */
 export async function discoverOcdsContracts(opts: {
   dateType: OcdsDateType;
@@ -532,10 +590,10 @@ export async function discoverOcdsContracts(opts: {
 
       for (const rel of releases) {
         const row = normalizeOcdsRelease(rel, { fetchedAt, verifiedVia: 'discovery' });
-        const key = row.cnId || row.ocid;
+        const key = getBaseCnId(row.cnId) || row.ocid;
         if (!key) continue;
         const prev = deduped.get(key);
-        if (!prev || (row.value ?? -1) > (prev.value ?? -1)) {
+        if (!prev || isMoreRecentRow(row, prev)) {
           deduped.set(key, row);
         }
       }
@@ -564,6 +622,8 @@ export async function discoverOcdsContracts(opts: {
 /**
  * Stage 2 (Resolution): Authoritatively resolve a single CN ID (including
  * amendments like `-A1`/`-A4`) via `https://api.tenders.gov.au/ocds/findById/<CN_ID>`.
+ * Uses `selectLatestNormalizedRow` so multi-release payloads (base + amendments)
+ * emit the exact same latest-amendment value as Stage 1 discovery.
  */
 export async function resolveContractById(
   cnId: string,
@@ -577,7 +637,7 @@ export async function resolveContractById(
   const releases: any[] = payload?.releases || [];
   if (releases.length === 0) return null;
 
-  return normalizeOcdsRelease(releases[0], {
+  return selectLatestNormalizedRow(releases, {
     fetchedAt: new Date().toISOString(),
     verifiedVia: 'findById',
     fallbackCnId: cleanId,
