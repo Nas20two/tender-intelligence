@@ -72,29 +72,29 @@ export default async function CategoryPage({ params }: { params: Promise<{ categ
 
   return (
     <div className="min-h-screen">
-      {/* Hero */}
-      <section className="bg-gradient-to-br from-blue-600 to-indigo-700 text-white py-12 px-4">
+      {/* Hero — nasyhub Gallery */}
+      <section className="bg-card border-b border-[#D6CFC2] py-12 px-4">
         <div className="max-w-5xl mx-auto">
-          <Link href="/tenders" className="text-blue-200 hover:text-white text-sm flex items-center gap-1 mb-4">
+          <Link href="/tenders" className="text-[#8A6D46] hover:text-primary text-sm flex items-center gap-1 mb-4 font-medium">
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
             </svg>
             All Categories
           </Link>
-          <h1 className="text-3xl md:text-4xl font-bold mb-3">{cat.name} Contracts</h1>
-          <p className="text-lg text-blue-100 max-w-3xl">{cat.description}</p>
-          <div className="flex flex-wrap gap-4 mt-6">
+          <h1 className="text-3xl md:text-4xl font-bold text-primary mb-3 tracking-tight">{cat.name} Contracts</h1>
+          <p className="text-base text-muted-foreground max-w-3xl">{cat.description}</p>
+          <div className="flex flex-wrap gap-3 mt-6">
             <Link
-              href={`/ti?category=${cat.slug}`}
-              className="inline-flex items-center gap-2 px-6 py-3 bg-white text-blue-700 rounded-lg font-semibold hover:bg-blue-50 transition"
+              href={`/ti?q=${cat.slug}`}
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground rounded-lg font-semibold text-sm hover:opacity-90 transition-opacity"
             >
-              Search with AI
+              Search Contracts
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
               </svg>
             </Link>
-            <Link href="/ti" className="inline-flex items-center gap-2 px-6 py-3 bg-blue-500 text-white rounded-lg font-semibold hover:bg-blue-400 transition">
-              AI Analysis
+            <Link href="/tenders/open" className="inline-flex items-center gap-2 px-5 py-2.5 bg-background border border-[#D6CFC2] text-primary rounded-lg font-semibold text-sm hover:bg-secondary transition-colors">
+              Open Tenders
             </Link>
           </div>
         </div>
@@ -104,19 +104,19 @@ export default async function CategoryPage({ params }: { params: Promise<{ categ
       <section className="bg-white border-b py-6 px-4">
         <div className="max-w-5xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
           <div>
-            <p className="text-2xl font-bold text-blue-600">{filtered.length}</p>
+            <p className="text-2xl font-bold text-primary">{filtered.length}</p>
             <p className="text-sm text-slate-500">Live Contracts</p>
           </div>
           <div>
-            <p className="text-2xl font-bold text-blue-600">{sorted.filter(t => parseAmount(t.Value) > 1000000).length}</p>
+            <p className="text-2xl font-bold text-primary">{sorted.filter(t => parseAmount(t.Value) > 1000000).length}</p>
             <p className="text-sm text-slate-500">Over $1M</p>
           </div>
           <div>
-            <p className="text-2xl font-bold text-blue-600">${(totalValue / 1_000_000).toFixed(0)}M+</p>
+            <p className="text-2xl font-bold text-primary">${(totalValue / 1_000_000).toFixed(0)}M+</p>
             <p className="text-sm text-slate-500">Total Value</p>
           </div>
           <div>
-            <p className="text-2xl font-bold text-blue-600">AI</p>
+            <p className="text-2xl font-bold text-primary">AI</p>
             <p className="text-sm text-slate-500">Powered Analysis</p>
           </div>
         </div>
@@ -173,7 +173,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ categ
         </div>
 
         {/* AI Upsell */}
-        <div className="mt-8 p-6 bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-100 rounded-xl">
+        <div className="mt-8 p-6 bg-card border border-[#D6CFC2] border border-primary/20 rounded-xl">
           <h3 className="font-bold text-lg text-slate-800 mb-2">
             Need deeper analysis?
           </h3>
@@ -184,13 +184,13 @@ export default async function CategoryPage({ params }: { params: Promise<{ categ
           <div className="flex gap-3">
             <Link
               href={`/ti?category=${cat.slug}`}
-              className="px-5 py-2.5 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition"
+              className="px-5 py-2.5 bg-primary text-white rounded-lg font-semibold hover:bg-primary transition"
             >
               Search with AI
             </Link>
             <Link
               href="/premium"
-              className="px-5 py-2.5 bg-white border border-blue-200 text-blue-700 rounded-lg font-semibold hover:bg-blue-50 transition"
+              className="px-5 py-2.5 bg-white border border-primary/20 text-primary rounded-lg font-semibold hover:bg-primary/5 transition"
             >
               Join the waitlist
             </Link>
@@ -200,9 +200,9 @@ export default async function CategoryPage({ params }: { params: Promise<{ categ
 
       {/* Breadcrumb */}
       <section className="max-w-5xl mx-auto px-4 py-6 text-sm text-slate-400">
-        <Link href="/" className="hover:text-blue-600">Home</Link>
+        <Link href="/" className="hover:text-primary">Home</Link>
         <span className="mx-2">/</span>
-        <Link href="/tenders" className="hover:text-blue-600">Tenders</Link>
+        <Link href="/tenders" className="hover:text-primary">Tenders</Link>
         <span className="mx-2">/</span>
         <span className="text-slate-600">{cat.name}</span>
       </section>

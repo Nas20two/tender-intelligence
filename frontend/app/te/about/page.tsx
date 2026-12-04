@@ -42,10 +42,10 @@ const STEPS = [
 ]
 
 const COLORS = {
-  purple: { bg: "bg-purple-50/50 border-purple-200", icon: "bg-purple-600", text: "text-purple-700", badge: "bg-purple-100 text-purple-700" },
+  purple: { bg: "bg-primary/5 border-primary/20", icon: "bg-primary", text: "text-primary", badge: "bg-primary/5 text-primary" },
   emerald: { bg: "bg-emerald-50/50 border-emerald-200", icon: "bg-emerald-600", text: "text-emerald-700", badge: "bg-emerald-100 text-emerald-700" },
   amber: { bg: "bg-amber-50/50 border-amber-200", icon: "bg-amber-600", text: "text-amber-700", badge: "bg-amber-100 text-amber-700" },
-  blue: { bg: "bg-blue-50/50 border-blue-200", icon: "bg-blue-600", text: "text-blue-700", badge: "bg-blue-100 text-blue-700" },
+  blue: { bg: "bg-primary/5 border-primary/20", icon: "bg-primary", text: "text-primary", badge: "bg-primary/5 text-primary" },
   indigo: { bg: "bg-indigo-50/50 border-indigo-200", icon: "bg-indigo-600", text: "text-indigo-700", badge: "bg-indigo-100 text-indigo-700" },
 }
 
@@ -56,7 +56,7 @@ export default function TEAboutPage() {
       {/* Header */}
       <div className="text-center space-y-3 pt-8">
         <div className="flex items-center justify-center gap-3">
-          <div className="flex items-center justify-center w-14 h-14 rounded-2xl bg-purple-600 shadow-lg">
+          <div className="flex items-center justify-center w-14 h-14 rounded-2xl bg-primary shadow-lg">
             <CheckSquare className="w-8 h-8 text-white" />
           </div>
           <h1 className="text-3xl font-bold">How the Evaluator Works</h1>
@@ -81,9 +81,9 @@ export default function TEAboutPage() {
       </div>
 
       {/* Architecture */}
-      <div className="rounded-xl border border-purple-200 dark:border-purple-800 bg-purple-50/50 dark:bg-purple-950/20 p-6 space-y-3">
+      <div className="rounded-xl border border-primary/20 dark:border-primary/20 bg-primary/5 bg-primary/5 p-6 space-y-3">
         <h2 className="font-bold text-lg flex items-center gap-2">
-          <Shield className="w-5 h-5 text-purple-600" />
+          <Shield className="w-5 h-5 text-primary" />
           Architecture
         </h2>
         <p className="text-sm text-muted-foreground leading-relaxed">
@@ -128,7 +128,7 @@ export default function TEAboutPage() {
         </p>
         <Link
           href="/te"
-          className="inline-flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg text-sm font-medium hover:bg-purple-700 transition-colors"
+          className="inline-flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-lg text-sm font-medium hover:bg-primary transition-colors"
         >
           Go to Evaluator <ArrowRight className="w-4 h-4" />
         </Link>

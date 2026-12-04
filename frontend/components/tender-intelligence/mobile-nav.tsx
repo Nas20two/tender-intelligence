@@ -29,7 +29,7 @@ export function MobileNav({ activeItem, onItemClick }: MobileNavProps) {
               className={cn(
                 "flex flex-col items-center justify-center gap-1 flex-1 h-full transition-colors",
                 isActive
-                  ? "text-blue-600"
+                  ? "text-primary"
                   : "text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
               )}
             >

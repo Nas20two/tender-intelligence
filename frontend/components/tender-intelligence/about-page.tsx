@@ -22,7 +22,7 @@ export function AboutPage() {
       {/* Header */}
       <div className="text-center space-y-2">
         <div className="flex items-center justify-center gap-3">
-          <div className="flex items-center justify-center w-12 h-12 rounded-xl bg-blue-600 shadow-lg">
+          <div className="flex items-center justify-center w-12 h-12 rounded-xl bg-primary shadow-lg">
             <FileText className="w-7 h-7 text-white" />
           </div>
           <h1 className="text-2xl font-bold">Tender Intelligence</h1>
@@ -41,7 +41,7 @@ export function AboutPage() {
       <Card>
         <CardHeader>
           <CardTitle className="text-lg flex items-center gap-2">
-            <Bot className="w-5 h-5 text-blue-500" />
+            <Bot className="w-5 h-5 text-primary" />
             What is Tender Intelligence?
           </CardTitle>
         </CardHeader>
@@ -53,22 +53,22 @@ export function AboutPage() {
           </p>
           
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="p-4 bg-blue-50/50 dark:bg-blue-950/20 rounded-lg border border-blue-100 dark:border-blue-900">
-              <Database className="w-5 h-5 text-blue-500 mb-2" />
+            <div className="p-4 bg-primary/5 bg-primary/5 rounded-lg border border-primary/20 dark:border-primary/20">
+              <Database className="w-5 h-5 text-primary mb-2" />
               <h4 className="font-semibold text-sm">Real-time Data</h4>
               <p className="text-xs text-muted-foreground mt-1">
                 Live connection to AusTender OCDS API for current opportunities
               </p>
             </div>
-            <div className="p-4 bg-blue-50/50 dark:bg-blue-950/20 rounded-lg border border-blue-100 dark:border-blue-900">
-              <Bot className="w-5 h-5 text-blue-500 mb-2" />
+            <div className="p-4 bg-primary/5 bg-primary/5 rounded-lg border border-primary/20 dark:border-primary/20">
+              <Bot className="w-5 h-5 text-primary mb-2" />
               <h4 className="font-semibold text-sm">AI Analysis</h4>
               <p className="text-xs text-muted-foreground mt-1">
                 Win probability, competitive analysis, and recommended actions
               </p>
             </div>
-            <div className="p-4 bg-blue-50/50 dark:bg-blue-950/20 rounded-lg border border-blue-100 dark:border-blue-900">
-              <Shield className="w-5 h-5 text-blue-500 mb-2" />
+            <div className="p-4 bg-primary/5 bg-primary/5 rounded-lg border border-primary/20 dark:border-primary/20">
+              <Shield className="w-5 h-5 text-primary mb-2" />
               <h4 className="font-semibold text-sm">Secure & Compliant</h4>
               <p className="text-xs text-muted-foreground mt-1">
                 Human-in-the-loop approval for all external actions
@@ -82,7 +82,7 @@ export function AboutPage() {
       <Card>
         <CardHeader>
           <CardTitle className="text-lg flex items-center gap-2">
-            <Server className="w-5 h-5 text-blue-500" />
+            <Server className="w-5 h-5 text-primary" />
             MCP Architecture
           </CardTitle>
         </CardHeader>
@@ -94,7 +94,7 @@ export function AboutPage() {
 
           <div className="space-y-3">
             <div className="flex items-start gap-3 p-3 bg-muted/30 rounded-lg">
-              <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-blue-100 dark:bg-blue-900 text-blue-600 dark:text-blue-400 font-bold text-sm shrink-0">
+              <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-primary/5 bg-primary/5 text-primary dark:text-primary font-bold text-sm shrink-0">
                 1
               </div>
               <div>
@@ -114,7 +114,7 @@ export function AboutPage() {
             </div>
 
             <div className="flex items-start gap-3 p-3 bg-muted/30 rounded-lg">
-              <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-blue-100 dark:bg-blue-900 text-blue-600 dark:text-blue-400 font-bold text-sm shrink-0">
+              <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-primary/5 bg-primary/5 text-primary dark:text-primary font-bold text-sm shrink-0">
                 2
               </div>
               <div>
@@ -137,7 +137,7 @@ export function AboutPage() {
             </div>
 
             <div className="flex items-start gap-3 p-3 bg-muted/30 rounded-lg">
-              <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-blue-100 dark:bg-blue-900 text-blue-600 dark:text-blue-400 font-bold text-sm shrink-0">
+              <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-primary/5 bg-primary/5 text-primary dark:text-primary font-bold text-sm shrink-0">
                 3
               </div>
               <div>
@@ -159,7 +159,7 @@ export function AboutPage() {
       <Card>
         <CardHeader>
           <CardTitle className="text-lg flex items-center gap-2">
-            <UserCheck className="w-5 h-5 text-blue-500" />
+            <UserCheck className="w-5 h-5 text-primary" />
             Human-in-the-Loop (HITL)
           </CardTitle>
         </CardHeader>
@@ -208,14 +208,14 @@ export function AboutPage() {
       <Card>
         <CardHeader>
           <CardTitle className="text-lg flex items-center gap-2">
-            <Code2 className="w-5 h-5 text-blue-500" />
+            <Code2 className="w-5 h-5 text-primary" />
             How to Use
           </CardTitle>
         </CardHeader>
         <CardContent>
           <ol className="space-y-3 text-sm">
             <li className="flex items-start gap-3">
-              <span className="flex items-center justify-center w-6 h-6 rounded-full bg-blue-100 dark:bg-blue-900 text-blue-600 dark:text-blue-400 text-xs font-bold shrink-0">
+              <span className="flex items-center justify-center w-6 h-6 rounded-full bg-primary/5 bg-primary/5 text-primary dark:text-primary text-xs font-bold shrink-0">
                 1
               </span>
               <span className="text-muted-foreground">
@@ -224,7 +224,7 @@ export function AboutPage() {
               </span>
             </li>
             <li className="flex items-start gap-3">
-              <span className="flex items-center justify-center w-6 h-6 rounded-full bg-blue-100 dark:bg-blue-900 text-blue-600 dark:text-blue-400 text-xs font-bold shrink-0">
+              <span className="flex items-center justify-center w-6 h-6 rounded-full bg-primary/5 bg-primary/5 text-primary dark:text-primary text-xs font-bold shrink-0">
                 2
               </span>
               <span className="text-muted-foreground">
@@ -233,7 +233,7 @@ export function AboutPage() {
               </span>
             </li>
             <li className="flex items-start gap-3">
-              <span className="flex items-center justify-center w-6 h-6 rounded-full bg-blue-100 dark:bg-blue-900 text-blue-600 dark:text-blue-400 text-xs font-bold shrink-0">
+              <span className="flex items-center justify-center w-6 h-6 rounded-full bg-primary/5 bg-primary/5 text-primary dark:text-primary text-xs font-bold shrink-0">
                 3
               </span>
               <span className="text-muted-foreground">

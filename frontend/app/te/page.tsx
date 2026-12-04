@@ -415,7 +415,7 @@ export default function TenderEvaluatorPage() {
       {/* ── Header ──────────────────────── */}
       <div className="text-center space-y-2">
         <div className="flex items-center justify-center gap-3">
-          <div className="w-12 h-12 rounded-xl bg-purple-600 shadow-lg flex items-center justify-center">
+          <div className="w-12 h-12 rounded-xl bg-primary shadow-lg flex items-center justify-center">
             <CheckSquare className="w-7 h-7 text-white" />
           </div>
           <h1 className="text-2xl font-bold">Tender Evaluator</h1>
@@ -423,19 +423,19 @@ export default function TenderEvaluatorPage() {
         <p className="text-muted-foreground max-w-xl mx-auto">
           Criteria to Report. Real engine, no mock data.
         </p>
-        <Link href="/te/about" className="inline-flex items-center gap-1 text-xs text-purple-600 hover:text-purple-700 font-medium">
+        <Link href="/te/about" className="inline-flex items-center gap-1 text-xs text-primary hover:text-primary font-medium">
           <Info className="w-3 h-3" /> How it works
         </Link>
       </div>
 
       {/* ── Quick Test Guide ──────────── */}
-      <details className="rounded-xl border border-purple-200 bg-purple-50/30 p-4">
-        <summary className="text-sm font-semibold text-purple-700 cursor-pointer flex items-center gap-2">
+      <details className="rounded-xl border border-primary/20 bg-primary/5 p-4">
+        <summary className="text-sm font-semibold text-primary cursor-pointer flex items-center gap-2">
           <Info className="w-4 h-4" />
           Quick Test — try the pipeline in 30 seconds
         </summary>
         <div className="mt-3 text-xs text-muted-foreground space-y-2">
-          <p><strong>Step 1:</strong> Pick "Federal", enter <code className="bg-purple-100 px-1 rounded">2450000</code>, hit <strong>Extract</strong></p>
+          <p><strong>Step 1:</strong> Pick "Federal", enter <code className="bg-primary/5 px-1 rounded">2450000</code>, hit <strong>Extract</strong></p>
           <p><strong>Step 2:</strong> Type a bidder name, paste this evidence, hit <strong>Check</strong>:</p>
           <pre className="bg-muted p-2 rounded text-xs leading-relaxed overflow-x-auto">
 {`gate_capability: 10 years serving federal government contracts
@@ -459,7 +459,7 @@ gate_financial: $15M annual turnover`}
             onClick={() => setStep(s.key)}
             className={`flex items-center gap-1.5 px-3 py-2 text-sm font-medium transition-colors ${
               step === s.key
-                ? "bg-purple-600 text-white"
+                ? "bg-primary text-white"
                 : "bg-muted text-muted-foreground hover:bg-muted/80"
             } ${i === 0 ? "rounded-l-lg" : ""} ${
               i === STEPS.length - 1 ? "rounded-r-lg" : ""
@@ -474,7 +474,7 @@ gate_financial: $15M annual turnover`}
       {/* ── Loading / Error ─────────────── */}
       {loading && (
         <div className="flex items-center justify-center py-12">
-          <Loader2 className="w-6 h-6 animate-spin text-purple-600" />
+          <Loader2 className="w-6 h-6 animate-spin text-primary" />
           <span className="ml-2 text-sm text-muted-foreground">Processing...</span>
         </div>
       )}
@@ -491,7 +491,7 @@ gate_financial: $15M annual turnover`}
       {step === "criteria" && (
         <div className="rounded-xl border p-6 space-y-4">
           <h2 className="font-semibold flex items-center gap-2">
-            <FileText className="w-5 h-5 text-purple-500" />
+            <FileText className="w-5 h-5 text-primary" />
             1. Extract Criteria
           </h2>
           <div className="grid sm:grid-cols-3 gap-3">
@@ -545,14 +545,14 @@ gate_financial: $15M annual turnover`}
           <button
             onClick={handleExtract}
             disabled={loading}
-            className="px-4 py-2 bg-purple-600 text-white rounded-lg text-sm font-medium hover:bg-purple-700 disabled:opacity-50 flex items-center gap-2"
+            className="px-4 py-2 bg-primary text-white rounded-lg text-sm font-medium hover:bg-primary disabled:opacity-50 flex items-center gap-2"
           >
             {loading && <Loader2 className="w-4 h-4 animate-spin" />}
             Extract
           </button>
           {criteria.length > 0 && (
             <>
-              <div className="p-3 bg-purple-50/50 rounded-lg border text-sm text-purple-800">
+              <div className="p-3 bg-primary/5 rounded-lg border text-sm text-primary">
                 {evaluationId} &middot; {procurementInfo?.division} &middot;{" "}
                 {procurementInfo?.agency} &middot; {criteria.length} criteria
               </div>
@@ -569,7 +569,7 @@ gate_financial: $15M annual turnover`}
                       </span>
                     </div>
                     <div className="flex gap-1 mt-1 flex-wrap">
-                      <span className="text-xs px-2 py-0.5 rounded bg-purple-100 text-purple-700">
+                      <span className="text-xs px-2 py-0.5 rounded bg-primary/5 text-primary">
                         {c.type}
                       </span>
                       <span className="text-xs px-2 py-0.5 rounded bg-slate-100 text-slate-600">
@@ -586,7 +586,7 @@ gate_financial: $15M annual turnover`}
               </div>
               <button
                 onClick={() => setStep("compliance")}
-                className="text-sm font-medium text-purple-600 hover:text-purple-700 flex items-center gap-1"
+                className="text-sm font-medium text-primary hover:text-primary flex items-center gap-1"
               >
                 Next: Compliance <ChevronRight className="w-4 h-4" />
               </button>
@@ -600,7 +600,7 @@ gate_financial: $15M annual turnover`}
       {step === "compliance" && (
         <div className="rounded-xl border p-6 space-y-4">
           <h2 className="font-semibold flex items-center gap-2">
-            <CheckSquare className="w-5 h-5 text-purple-500" />
+            <CheckSquare className="w-5 h-5 text-primary" />
             2. Check Compliance
           </h2>
           <input
@@ -645,7 +645,7 @@ gate_financial: $15M annual turnover`}
           <button
             onClick={handleCompliance}
             disabled={loading || !bidderName}
-            className="px-4 py-2 bg-purple-600 text-white rounded-lg text-sm font-medium hover:bg-purple-700 disabled:opacity-50 flex items-center gap-2"
+            className="px-4 py-2 bg-primary text-white rounded-lg text-sm font-medium hover:bg-primary disabled:opacity-50 flex items-center gap-2"
           >
             {loading && <Loader2 className="w-4 h-4 animate-spin" />}
             Check
@@ -693,7 +693,7 @@ gate_financial: $15M annual turnover`}
       {step === "deviation" && (
         <div className="rounded-xl border p-6 space-y-4">
           <h2 className="font-semibold flex items-center gap-2">
-            <AlertTriangle className="w-5 h-5 text-purple-500" />
+            <AlertTriangle className="w-5 h-5 text-primary" />
             3. Detect Deviations
           </h2>
           <div className="text-sm text-muted-foreground">
@@ -702,7 +702,7 @@ gate_financial: $15M annual turnover`}
           <button
             onClick={handleDeviation}
             disabled={loading || !bidderName}
-            className="px-4 py-2 bg-purple-600 text-white rounded-lg text-sm font-medium hover:bg-purple-700 disabled:opacity-50 flex items-center gap-2"
+            className="px-4 py-2 bg-primary text-white rounded-lg text-sm font-medium hover:bg-primary disabled:opacity-50 flex items-center gap-2"
           >
             {loading && <Loader2 className="w-4 h-4 animate-spin" />}
             Detect
@@ -753,13 +753,13 @@ gate_financial: $15M annual turnover`}
       {step === "scoring" && (
         <div className="rounded-xl border p-6 space-y-4">
           <h2 className="font-semibold flex items-center gap-2">
-            <TrendingUp className="w-5 h-5 text-purple-500" />
+            <TrendingUp className="w-5 h-5 text-primary" />
             4. Score Bids
           </h2>
           <button
             onClick={handleScoring}
             disabled={loading || !bidderName}
-            className="px-4 py-2 bg-purple-600 text-white rounded-lg text-sm font-medium hover:bg-purple-700 disabled:opacity-50 flex items-center gap-2"
+            className="px-4 py-2 bg-primary text-white rounded-lg text-sm font-medium hover:bg-primary disabled:opacity-50 flex items-center gap-2"
           >
             {loading && <Loader2 className="w-4 h-4 animate-spin" />}
             Score {bidderName}
@@ -772,14 +772,14 @@ gate_financial: $15M annual turnover`}
                     key={r.name}
                     className={`p-4 rounded-lg border ${
                       r.name === recommended
-                        ? "bg-purple-50/50 border-purple-200"
+                        ? "bg-primary/5 border-primary/20"
                         : "bg-muted/30"
                     }`}
                   >
                     <p className="text-sm font-medium">{r.name}</p>
                     <p
                       className={`text-3xl font-bold ${
-                        r.name === recommended ? "text-purple-600" : ""
+                        r.name === recommended ? "text-primary" : ""
                       }`}
                     >
                       {r.totalScore}
@@ -801,7 +801,7 @@ gate_financial: $15M annual turnover`}
                 ))}
               </div>
               {recommended && (
-                <div className="p-4 bg-purple-50/50 border border-purple-200 rounded-lg">
+                <div className="p-4 bg-primary/5 border border-primary/20 rounded-lg">
                   <p className="text-sm">
                     <strong>Recommended:</strong> {recommended}
                   </p>
@@ -809,7 +809,7 @@ gate_financial: $15M annual turnover`}
               )}
               <button
                 onClick={() => { setStep("report"); handleReport() }}
-                className="px-4 py-2 bg-purple-600 text-white rounded-lg text-sm font-medium hover:bg-purple-700 flex items-center gap-2"
+                className="px-4 py-2 bg-primary text-white rounded-lg text-sm font-medium hover:bg-primary flex items-center gap-2"
               >
                 Generate Report <ChevronRight className="w-4 h-4" />
               </button>
@@ -824,13 +824,13 @@ gate_financial: $15M annual turnover`}
       {step === "report" && (
         <div className="rounded-xl border p-6 space-y-4">
           <h2 className="font-semibold flex items-center gap-2">
-            <FileSpreadsheet className="w-5 h-5 text-purple-500" />
+            <FileSpreadsheet className="w-5 h-5 text-primary" />
             5. Generate Report
           </h2>
           <button
             onClick={handleReport}
             disabled={loading}
-            className="px-4 py-2 bg-purple-600 text-white rounded-lg text-sm font-medium hover:bg-purple-700 disabled:opacity-50 flex items-center gap-2"
+            className="px-4 py-2 bg-primary text-white rounded-lg text-sm font-medium hover:bg-primary disabled:opacity-50 flex items-center gap-2"
           >
             {loading && <Loader2 className="w-4 h-4 animate-spin" />}
             Generate
@@ -858,7 +858,7 @@ gate_financial: $15M annual turnover`}
               </div>
 
               {/* Procurement info */}
-              <div className="p-3 bg-purple-50/50 rounded-lg border text-sm space-y-1">
+              <div className="p-3 bg-primary/5 rounded-lg border text-sm space-y-1">
                 <p><strong>Procurement:</strong> {report.procurement.title}</p>
                 <p><strong>Division:</strong> {report.procurement.division}</p>
                 <p><strong>Jurisdiction:</strong> {report.procurement.jurisdiction}</p>
@@ -877,7 +877,7 @@ gate_financial: $15M annual turnover`}
                         key={r.name}
                         className={`p-2 rounded-lg border text-sm flex justify-between items-center ${
                           r.name === report.recommendation
-                            ? "bg-purple-50/50 border-purple-200"
+                            ? "bg-primary/5 border-primary/20"
                             : "bg-muted/30"
                         }`}
                       >
@@ -885,7 +885,7 @@ gate_financial: $15M annual turnover`}
                           <span className="text-xs text-muted-foreground mr-2">#{i + 1}</span>
                           {r.name}
                           {r.name === report.recommendation && (
-                            <span className="text-xs ml-2 text-purple-600 font-medium">RECOMMENDED</span>
+                            <span className="text-xs ml-2 text-primary font-medium">RECOMMENDED</span>
                           )}
                         </span>
                         <span className="font-semibold">{r.totalScore}</span>
@@ -914,7 +914,7 @@ gate_financial: $15M annual turnover`}
 
               {/* Recommendation */}
               {report.recommendation && (
-                <div className="p-4 bg-purple-50/50 border border-purple-200 rounded-lg">
+                <div className="p-4 bg-primary/5 border border-primary/20 rounded-lg">
                   <p className="text-sm">
                     <strong>Recommendation:</strong> {report.recommendation}
                   </p>

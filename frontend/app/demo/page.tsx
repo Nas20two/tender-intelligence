@@ -223,12 +223,12 @@ export default function DemoPage() {
 
   // Category breakdown for the "segment data" section
   const categoryCounts = [
-    { name: "ICT & Technology", count: 6, value: "$15.4M", color: "bg-blue-500" },
+    { name: "ICT & Technology", count: 6, value: "$15.4M", color: "bg-primary" },
     { name: "Government & Public", count: 8, value: "$33.1M", color: "bg-indigo-500" },
     { name: "Healthcare & Medical", count: 4, value: "$19.8M", color: "bg-green-500" },
     { name: "Defence & Security", count: 3, value: "$85.5M", color: "bg-red-500" },
     { name: "Construction & Infra", count: 4, value: "$445M", color: "bg-amber-500" },
-    { name: "Education & Training", count: 3, value: "$20.2M", color: "bg-purple-500" },
+    { name: "Education & Training", count: 3, value: "$20.2M", color: "bg-primary" },
   ]
 
   return (
@@ -237,13 +237,13 @@ export default function DemoPage() {
       <header className="border-b border-white/10 px-4 py-3">
         <div className="max-w-6xl mx-auto flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <FileText className="w-5 h-5 text-blue-400" />
+            <FileText className="w-5 h-5 text-primary" />
             <span className="font-semibold text-sm">Tender Intelligence</span>
           </div>
           <div className="flex items-center gap-4 text-sm text-white/60">
             <Link href="/" className="hover:text-white transition">Home</Link>
             <Link href="/tenders" className="hover:text-white transition">Tenders</Link>
-            <Link href="/demo" className="text-blue-400 font-medium">Live Demo</Link>
+            <Link href="/demo" className="text-primary font-medium">Live Demo</Link>
             <Link href="/about" className="hover:text-white transition">About</Link>
           </div>
         </div>
@@ -251,15 +251,15 @@ export default function DemoPage() {
 
       {/* Hero — Big, bold, outcome-led */}
       <section className="py-20 px-4 text-center max-w-4xl mx-auto relative">
-        <div className="absolute inset-0 bg-gradient-to-b from-blue-600/10 via-transparent to-transparent pointer-events-none" />
+        <div className="absolute inset-0 bg-transparent pointer-events-none" />
         <div className="relative z-10">
-          <div className="inline-flex items-center gap-2 px-3 py-1 bg-blue-500/10 border border-blue-500/20 rounded-full text-blue-300 text-xs mb-6">
+          <div className="inline-flex items-center gap-2 px-3 py-1 bg-primary border border-primary/20 rounded-full text-primary-foreground/80 text-xs mb-6">
             <Sparkles className="w-3 h-3" /> AI agent that finds government tenders while you sleep
           </div>
           <h1 className="text-4xl md:text-6xl font-bold tracking-tight mb-6 leading-tight">
             Never miss a tender
             <br />
-            <span className="text-blue-400">your competitors find</span>
+            <span className="text-primary">your competitors find</span>
           </h1>
           <p className="text-lg text-white/60 mb-8 max-w-2xl mx-auto leading-relaxed">
             Tender Intelligence monitors AusTender and all 8 state portals in real-time.
@@ -269,7 +269,7 @@ export default function DemoPage() {
           <div className="flex flex-wrap items-center justify-center gap-3">
             <button
               onClick={playDemo}
-              className="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 hover:bg-blue-500 text-white rounded-lg font-semibold transition-all"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-primary hover:bg-primary text-white rounded-lg font-semibold transition-all"
             >
               <Play className="w-4 h-4" /> See it in action
             </button>
@@ -292,16 +292,16 @@ export default function DemoPage() {
             <div key={step.id} className="flex items-center gap-2">
               <div className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium transition-all ${
                 i <= activeStep && isPlaying
-                  ? "bg-blue-600 text-white"
+                  ? "bg-primary text-white"
                   : i < activeStep || (!isPlaying && activeStep > 0 && i < activeStep)
-                  ? "bg-blue-600/20 text-blue-300"
+                  ? "bg-primary text-primary-foreground/80"
                   : "bg-white/5 text-white/30"
               }`}>
                 <step.icon className="w-3 h-3" />
                 <span className="hidden sm:inline">{step.title}</span>
               </div>
               {i < steps.length - 1 && (
-                <div className={`w-8 h-px ${i < activeStep ? "bg-blue-600/50" : "bg-white/10"}`} />
+                <div className={`w-8 h-px ${i < activeStep ? "bg-primary" : "bg-white/10"}`} />
               )}
             </div>
           ))}
@@ -335,8 +335,8 @@ export default function DemoPage() {
                 activeStep === 0 && isPlaying ? "opacity-100" : activeStep > 0 ? "opacity-50" : "opacity-20"
               }`}>
                 <div className="flex items-center gap-3">
-                  <div className={`p-2 rounded-lg ${activeStep === 0 && isPlaying ? "bg-blue-600/20 animate-pulse" : "bg-white/5"}`}>
-                    <Search className={`w-5 h-5 ${activeStep === 0 && isPlaying ? "text-blue-400" : "text-white/30"}`} />
+                  <div className={`p-2 rounded-lg ${activeStep === 0 && isPlaying ? "bg-primary animate-pulse" : "bg-white/5"}`}>
+                    <Search className={`w-5 h-5 ${activeStep === 0 && isPlaying ? "text-primary" : "text-white/30"}`} />
                   </div>
                   <div>
                     <p className="text-sm font-semibold">Scanning sources</p>
@@ -345,12 +345,12 @@ export default function DemoPage() {
                 </div>
                 {activeStep === 0 && isPlaying && (
                   <div className="ml-11">
-                    <div className="flex items-center gap-2 text-xs text-blue-300">
+                    <div className="flex items-center gap-2 text-xs text-primary-foreground/80">
                       <Loader2 className="w-3 h-3 animate-spin" />
                       <span>Scanning 9 government portals...</span>
                     </div>
                     <div className="mt-2 h-1.5 bg-white/10 rounded-full overflow-hidden w-48">
-                      <div className="h-full bg-blue-500 rounded-full animate-pulse" style={{ width: "60%" }} />
+                      <div className="h-full bg-primary rounded-full animate-pulse" style={{ width: "60%" }} />
                     </div>
                   </div>
                 )}
@@ -388,7 +388,7 @@ export default function DemoPage() {
                           tender.score >= 90
                             ? "bg-green-500/20 text-green-300"
                             : tender.score >= 80
-                            ? "bg-blue-500/20 text-blue-300"
+                            ? "bg-primary text-primary-foreground/80"
                             : "bg-amber-500/20 text-amber-300"
                         }`}>
                           {tender.score}%
@@ -414,8 +414,8 @@ export default function DemoPage() {
                 activeStep >= 2 ? "opacity-100" : "opacity-20"
               }`}>
                 <div className="flex items-center gap-3">
-                  <div className={`p-2 rounded-lg ${activeStep === 2 && isPlaying ? "bg-purple-600/20" : "bg-white/5"}`}>
-                    <BarChart3 className={`w-5 h-5 ${activeStep >= 2 ? "text-purple-400" : "text-white/30"}`} />
+                  <div className={`p-2 rounded-lg ${activeStep === 2 && isPlaying ? "bg-primary" : "bg-white/5"}`}>
+                    <BarChart3 className={`w-5 h-5 ${activeStep >= 2 ? "text-primary" : "text-white/30"}`} />
                   </div>
                   <div>
                     <p className="text-sm font-semibold">ClientsFit score: 87-94% for ICT category</p>
@@ -439,7 +439,7 @@ export default function DemoPage() {
                 </div>
                 {showEmail && (
                   <div className="ml-11 p-3 rounded-lg bg-white/[0.04] border border-white/10 text-xs text-white/60 font-mono leading-relaxed whitespace-pre-wrap">
-                    {typedEmail}<span className="animate-pulse text-blue-400">▌</span>
+                    {typedEmail}<span className="animate-pulse text-primary">▌</span>
                   </div>
                 )}
               </div>
@@ -466,12 +466,12 @@ export default function DemoPage() {
                         value={emailInput}
                         onChange={(e) => setEmailInput(e.target.value)}
                         placeholder="your@email.com"
-                        className="flex-1 px-3 py-2 bg-white/10 border border-white/10 rounded-lg text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-blue-500/50"
+                        className="flex-1 px-3 py-2 bg-white/10 border border-white/10 rounded-lg text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-primary/20"
                       />
                       <button
                         onClick={handleSubscribe}
                         disabled={subscribing}
-                        className="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-sm rounded-lg font-medium transition-all flex items-center gap-2 disabled:opacity-50"
+                        className="px-4 py-2 bg-primary hover:bg-primary text-white text-sm rounded-lg font-medium transition-all flex items-center gap-2 disabled:opacity-50"
                       >
                         {subscribing ? (
                           <><Loader2 className="w-3 h-3 animate-spin" /> Subscribing</>
@@ -508,14 +508,14 @@ export default function DemoPage() {
                       <div className="h-1.5 flex-1 bg-white/10 rounded-full overflow-hidden mr-2">
                         <div className={`h-full ${cat.color} rounded-full`} style={{ width: `${(cat.count / 8) * 100}%` }} />
                       </div>
-                      <span className="text-xs text-blue-300 font-medium">{cat.value}</span>
+                      <span className="text-xs text-primary-foreground/80 font-medium">{cat.value}</span>
                     </div>
                   </div>
                 ))}
               </div>
-              <div className="mt-4 p-3 rounded-lg bg-blue-500/10 border border-blue-500/20 text-xs text-blue-300">
+              <div className="mt-4 p-3 rounded-lg bg-primary border border-primary/20 text-xs text-primary-foreground/80">
                 <p className="font-medium mb-1">Updated daily</p>
-                <p className="text-blue-300/70">Data from AusTender + 8 state portals. Fresh every 24 hours.</p>
+                <p className="text-primary-foreground/80/70">Data from AusTender + 8 state portals. Fresh every 24 hours.</p>
               </div>
             </div>
           </div>
@@ -528,8 +528,8 @@ export default function DemoPage() {
           <h2 className="text-2xl font-bold text-center mb-10">Three things nobody else has</h2>
           <div className="grid md:grid-cols-3 gap-6">
             <div className="p-6 rounded-xl bg-white/[0.03] border border-white/10">
-              <div className="w-10 h-10 rounded-lg bg-blue-600/20 flex items-center justify-center mb-4">
-                <Target className="w-5 h-5 text-blue-400" />
+              <div className="w-10 h-10 rounded-lg bg-primary flex items-center justify-center mb-4">
+                <Target className="w-5 h-5 text-primary" />
               </div>
               <p className="text-3xl font-bold text-white mb-1">9</p>
               <p className="text-sm text-white/60 font-medium">portals in one scan</p>
@@ -563,7 +563,7 @@ export default function DemoPage() {
           <div className="flex flex-wrap items-center justify-center gap-3">
             <Link
               href="/ti"
-              className="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 hover:bg-blue-500 text-white rounded-lg font-semibold transition-all"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-primary hover:bg-primary text-white rounded-lg font-semibold transition-all"
             >
               Try the live tool <ExternalLink className="w-4 h-4" />
             </Link>

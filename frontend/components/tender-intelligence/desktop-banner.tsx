@@ -32,7 +32,7 @@ export function DesktopBanner() {
   if (!isMobile || dismissed) return null
 
   return (
-    <div className="lg:hidden fixed top-0 left-0 right-0 bg-gradient-to-r from-blue-600 to-blue-700 text-white px-4 py-2 z-50 shadow-lg">
+    <div className="lg:hidden fixed top-0 left-0 right-0 bg-primary text-primary-foreground px-4 py-2 z-50 border-b border-[#D6CFC2]">
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2 flex-1 min-w-0">
           <Monitor className="w-4 h-4 shrink-0" />

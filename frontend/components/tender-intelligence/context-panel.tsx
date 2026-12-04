@@ -110,8 +110,8 @@ function JsonHighlight({ data }: { data: object }) {
 
 function DataCard({ label, value, icon: Icon }: { label: string; value: string; icon: React.ElementType }) {
   return (
-    <div className="flex items-start gap-3 p-3 bg-blue-50/50 dark:bg-slate-900/50 rounded-xl border border-blue-100 dark:border-slate-800 shadow-sm backdrop-blur-sm hover:border-blue-200 dark:hover:border-blue-900/50 transition-colors">
-      <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-blue-600 shadow-sm shrink-0 mt-0.5">
+    <div className="flex items-start gap-3 p-3 bg-primary/5 dark:bg-slate-900/50 rounded-xl border border-primary/20 dark:border-slate-800 shadow-sm backdrop-blur-sm hover:border-primary/20 dark:hover:border-primary/20 transition-colors">
+      <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-primary shadow-sm shrink-0 mt-0.5">
         <Icon className="w-4 h-4 text-white" />
       </div>
       <div className="min-w-0 flex-1">

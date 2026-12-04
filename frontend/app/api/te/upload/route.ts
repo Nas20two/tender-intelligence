@@ -14,6 +14,9 @@ const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY;
 const OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions';
 
 export async function POST(req: Request) {
+  if (process.env.ENABLE_PRIVATE_TE !== 'true') {
+    return NextResponse.json({ error: 'Not found' }, { status: 404 });
+  }
   // Rate limit: 3 uploads per minute per IP
   const rateKey = getRateLimitKey(req);
   const { allowed } = checkRateLimit(rateKey, { maxRequests: 3, windowMs: 60_000 });

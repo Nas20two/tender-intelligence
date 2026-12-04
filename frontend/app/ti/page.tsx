@@ -124,7 +124,7 @@ function TenderDiscoveryContent() {
           <Button
             size="sm"
             onClick={() => setRightPanelOpen(!rightPanelOpen)}
-            className="absolute right-4 bottom-20 lg:bottom-4 z-50 bg-blue-600/90 hover:bg-blue-700/90 text-white backdrop-blur-md border border-blue-400/30 shadow-lg"
+            className="absolute right-4 bottom-20 lg:bottom-4 z-50 bg-primary hover:bg-primary text-white backdrop-blur-md border border-primary/20 shadow-lg"
           >
             {rightPanelOpen ? <PanelRightClose className="w-4 h-4" /> : <PanelRightOpen className="w-4 h-4" />}
             <span className="ml-2 font-medium">{rightPanelOpen ? "Hide" : "Context Panel"}</span>

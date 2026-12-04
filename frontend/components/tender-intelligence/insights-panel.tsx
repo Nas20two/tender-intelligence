@@ -102,9 +102,9 @@ export function InsightsPanel({ tender, className }: InsightsPanelProps) {
 
   if (loading) {
     return (
-      <Card className={cn("bg-blue-50/50 dark:bg-blue-950/20", className)}>
+      <Card className={cn("bg-primary/5 bg-primary/5", className)}>
         <CardContent className="pt-6">
-          <div className="flex items-center justify-center gap-2 text-blue-600">
+          <div className="flex items-center justify-center gap-2 text-primary">
             <Loader2 className="w-5 h-5 animate-spin" />
             <span className="text-sm font-medium">Analyzing tender with AI...</span>
           </div>
@@ -156,7 +156,7 @@ export function InsightsPanel({ tender, className }: InsightsPanelProps) {
       {/* Header with AI badge */}
       <div className="flex items-center justify-between">
         <h3 className="text-lg font-semibold flex items-center gap-2">
-          <Sparkles className="w-5 h-5 text-blue-500" />
+          <Sparkles className="w-5 h-5 text-primary" />
           AI Insights
         </h3>
         {source && (
@@ -167,10 +167,10 @@ export function InsightsPanel({ tender, className }: InsightsPanelProps) {
       </div>
 
       {/* Win Probability */}
-      <Card className="border-blue-200 dark:border-blue-800 bg-gradient-to-br from-blue-50/50 to-transparent dark:from-blue-950/20">
+      <Card className="border-primary/20 bg-card">
         <CardHeader className="pb-3">
           <CardTitle className="text-sm font-medium flex items-center gap-2">
-            <Target className="w-4 h-4 text-blue-500" />
+            <Target className="w-4 h-4 text-primary" />
             Win Probability
           </CardTitle>
         </CardHeader>
@@ -254,7 +254,7 @@ export function InsightsPanel({ tender, className }: InsightsPanelProps) {
           <ul className="space-y-2">
             {analysis.key_insights.map((insight, i) => (
               <li key={i} className="text-sm text-muted-foreground flex items-start gap-2">
-                <span className="text-blue-500 font-medium">{i + 1}.</span>
+                <span className="text-primary font-medium">{i + 1}.</span>
                 {insight}
               </li>
             ))}
@@ -306,10 +306,10 @@ export function InsightsPanel({ tender, className }: InsightsPanelProps) {
       </Card>
 
       {/* Recommended Actions */}
-      <Card className="bg-blue-50/30 dark:bg-blue-950/10 border-blue-200 dark:border-blue-800">
+      <Card className="bg-primary/5 bg-primary/5 border-primary/20 dark:border-primary/20">
         <CardHeader className="pb-3">
           <CardTitle className="text-sm font-medium flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-blue-500" />
+            <CheckCircle2 className="w-4 h-4 text-primary" />
             Recommended Actions
           </CardTitle>
         </CardHeader>
@@ -317,7 +317,7 @@ export function InsightsPanel({ tender, className }: InsightsPanelProps) {
           <ul className="space-y-2">
             {analysis.recommended_actions.map((action, i) => (
               <li key={i} className="text-sm flex items-start gap-2">
-                <span className="flex-shrink-0 w-5 h-5 rounded-full bg-blue-100 dark:bg-blue-900 text-blue-600 text-xs flex items-center justify-center font-medium">
+                <span className="flex-shrink-0 w-5 h-5 rounded-full bg-primary/5 bg-primary/5 text-primary text-xs flex items-center justify-center font-medium">
                   {i + 1}
                 </span>
                 <span className="text-muted-foreground">{action}</span>

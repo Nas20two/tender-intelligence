@@ -27,6 +27,9 @@ function generateReportSummary(session: any) {
 }
 
 export async function POST(req: Request) {
+  if (process.env.ENABLE_PRIVATE_TE !== 'true') {
+    return NextResponse.json({ error: 'Not found' }, { status: 404 });
+  }
   try {
     // Rate limit: 10 TE API calls per minute per IP
     const rateKey = getRateLimitKey(req);

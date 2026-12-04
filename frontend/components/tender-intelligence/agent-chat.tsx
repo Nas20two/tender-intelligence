@@ -138,7 +138,7 @@ export function AgentChat({ messages, isLoading, onSendMessage }: AgentChatProps
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-border bg-slate-50/50 dark:bg-slate-900/50 backdrop-blur-sm">
           <div className="flex items-center gap-3">
-            <div className="flex items-center justify-center w-9 h-9 rounded-lg bg-blue-600 shadow-sm">
+            <div className="flex items-center justify-center w-9 h-9 rounded-lg bg-primary shadow-sm">
               <Bot className="w-5 h-5 text-white" />
             </div>
           <div>
@@ -165,7 +165,7 @@ export function AgentChat({ messages, isLoading, onSendMessage }: AgentChatProps
       <ScrollArea className="flex-1 p-6">
         {messages.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-full text-center">
-            <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-blue-600 to-blue-400 flex items-center justify-center mb-4 shadow-lg">
+            <div className="w-16 h-16 rounded-2xl bg-primary text-primary-foreground flex items-center justify-center mb-4">
               <Sparkles className="w-8 h-8 text-white" />
             </div>
             <h3 className="text-lg font-semibold mb-2">Welcome to Tender Intelligence</h3>
@@ -178,7 +178,7 @@ export function AgentChat({ messages, isLoading, onSendMessage }: AgentChatProps
                   key={i}
                   variant="outline"
                   size="sm"
-                  className="text-xs border-slate-200 hover:border-blue-500 hover:text-blue-700 dark:border-slate-800 dark:hover:border-blue-400 dark:hover:text-blue-300 transition-colors"
+                  className="text-xs border-slate-200 hover:border-primary/20 hover:text-primary dark:border-slate-800 dark:hover:border-primary/20 dark:hover:text-primary-foreground/80 transition-colors"
                   onClick={() => {
                     setInput(suggestion)
                     textareaRef.current?.focus()
@@ -227,7 +227,7 @@ export function AgentChat({ messages, isLoading, onSendMessage }: AgentChatProps
           <Button
             onClick={handleSubmit}
             disabled={!input.trim() || isLoading}
-            className="h-[52px] px-5 bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition-colors"
+            className="h-[52px] px-5 bg-primary hover:bg-primary text-white shadow-sm transition-colors"
           >
             {isLoading ? (
               <Loader2 className="w-4 h-4 animate-spin" />

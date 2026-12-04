@@ -2,19 +2,19 @@ import { Suspense } from "react"
 import OpenTendersClient from "./open-tenders-client"
 
 export const metadata = {
-  title: "Open Tenders — Live Bidding Opportunities | Tender Intelligence",
+  title: "Open Tenders — Live Federal ATMs | nasyhub Tender Intelligence",
   description:
-    "Browse live Australian government tender opportunities open for bidding. Filter by category, agency, and deadline. Real-time open tender feed from AusTender and state portals.",
+    "Browse live Australian Federal Approaches to Market open for submission on AusTender. Filter by category, agency, and closing date.",
 }
 
 function LoadingFallback() {
   return (
     <div className="min-h-screen bg-background">
-      <section className="border-b bg-gradient-to-br from-blue-600 to-indigo-700 text-white">
+      <section className="border-b border-[#D6CFC2] bg-card">
         <div className="max-w-5xl mx-auto px-4 py-12 md:py-16 animate-pulse">
-          <div className="h-4 w-24 bg-white/20 rounded mb-4" />
-          <div className="h-10 w-64 bg-white/20 rounded mb-3" />
-          <div className="h-5 w-96 bg-white/20 rounded" />
+          <div className="h-4 w-24 bg-muted rounded mb-4" />
+          <div className="h-10 w-64 bg-muted rounded mb-3" />
+          <div className="h-5 w-96 bg-muted rounded" />
         </div>
       </section>
       <div className="max-w-5xl mx-auto px-4 py-8 space-y-4">

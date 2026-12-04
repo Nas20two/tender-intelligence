@@ -99,7 +99,7 @@ function TenderCard({ tender }: { tender: OpenTender }) {
             )}
             <CountdownBadge closeDate={tender.closeDate} />
           </div>
-          <h3 className="font-semibold text-base leading-snug group-hover:text-blue-600 transition-colors">
+          <h3 className="font-semibold text-base leading-snug group-hover:text-primary transition-colors">
             <a
               href={tender.sourceUrl}
               target="_blank"
@@ -162,7 +162,7 @@ function EmptyState({ onClear }: { onClear: () => void }) {
         </Button>
         <Link
           href="/tenders"
-          className="inline-flex items-center gap-1 text-sm font-medium text-blue-600 hover:text-blue-700"
+          className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:text-primary"
         >
           Browse all categories →
         </Link>
@@ -318,23 +318,19 @@ export default function OpenTendersClient() {
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Hero */}
-      <section className="border-b bg-gradient-to-br from-blue-600 to-indigo-700 text-white">
-        <div className="max-w-5xl mx-auto px-4 py-12 md:py-16">
-          <div className="flex items-center gap-3 mb-4">
-            <span className="relative flex h-3 w-3">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-300 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-3 w-3 bg-green-400"></span>
-            </span>
-            <span className="text-sm font-semibold text-blue-200 uppercase tracking-wider">
-              Live Feed
+      {/* Hero — nasyhub Gallery alabaster/limestone */}
+      <section className="border-b border-[#D6CFC2] bg-card">
+        <div className="max-w-5xl mx-auto px-4 py-12 md:py-14">
+          <div className="flex items-center gap-3 mb-3">
+            <span className="inline-block w-8 h-0.5 bg-[#8A6D46]" />
+            <span className="text-xs font-semibold text-[#8A6D46] uppercase tracking-[0.2em]">
+              Live AusTender ATM Feed
             </span>
           </div>
-          <h1 className="text-3xl md:text-4xl font-bold mb-3">Open Tenders</h1>
-          <p className="text-lg text-blue-100 max-w-2xl">
-            {openTenders.length} live opportunities you can bid on right now.
-            Filter by category, agency, or keyword to find tenders that match
-            your business.
+          <h1 className="text-3xl md:text-4xl font-bold text-primary mb-3 tracking-tight">Open Tenders</h1>
+          <p className="text-base text-muted-foreground max-w-2xl">
+            {openTenders.length} live Federal Approaches to Market open for submission.
+            Filter by category, agency, or keyword.
           </p>
         </div>
       </section>
