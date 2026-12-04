@@ -29,7 +29,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 
-import { openTenders, categoryMeta, type OpenTender } from "@/data/open-tenders"
+import { categoryMeta, type OpenTender } from "@/data/open-tenders"
 
 type UrgencyLevel = "normal" | "warning" | "critical" | "closed"
 
@@ -175,6 +175,9 @@ export default function OpenTendersClient() {
   const router = useRouter()
   const searchParams = useSearchParams()
 
+  const [openTenders, setOpenTenders] = useState<OpenTender[]>([])
+  const [loading, setLoading] = useState(true)
+  const [fetchError, setFetchError] = useState<string | null>(null)
   const [searchQuery, setSearchQuery] = useState(searchParams.get("q") || "")
   const [selectedCategories, setSelectedCategories] = useState<string[]>(
     searchParams.get("category")?.split(",").filter(Boolean) || []
@@ -184,6 +187,33 @@ export default function OpenTendersClient() {
   )
   const [sortBy, setSortBy] = useState<"deadline" | "updated">("deadline")
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false)
+
+  useEffect(() => {
+    let cancelled = false
+    async function loadLiveAtms() {
+      setLoading(true)
+      setFetchError(null)
+      try {
+        const res = await fetch("/api/tenders/open?limit=100", { cache: "no-store" })
+        const data = await res.json()
+        if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`)
+        if (!cancelled) {
+          setOpenTenders(Array.isArray(data.tenders) ? data.tenders : [])
+        }
+      } catch (err: unknown) {
+        if (!cancelled) {
+          setFetchError(err instanceof Error ? err.message : "Failed to load live open tenders")
+          setOpenTenders([])
+        }
+      } finally {
+        if (!cancelled) setLoading(false)
+      }
+    }
+    loadLiveAtms()
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
   // Sync URL when filters change
   const updateUrl = useCallback(
@@ -214,8 +244,8 @@ export default function OpenTendersClient() {
   }, [searchQuery, selectedCategories, selectedAgency, sortBy, updateUrl])
 
   const allAgencies = useMemo(
-    () => Array.from(new Set(openTenders.map((t) => t.agency))).sort(),
-    []
+    () => Array.from(new Set(openTenders.map((t) => t.agency).filter(Boolean))).sort(),
+    [openTenders]
   )
 
   const categoryCounts = useMemo(() => {
@@ -225,7 +255,7 @@ export default function OpenTendersClient() {
       counts[slug] = (counts[slug] || 0) + 1
     })
     return counts
-  }, [])
+  }, [openTenders])
 
   const filtered = useMemo(() => {
     let list = [...openTenders]
@@ -268,7 +298,7 @@ export default function OpenTendersClient() {
     }
 
     return list
-  }, [selectedCategories, selectedAgency, searchQuery, sortBy])
+  }, [openTenders, selectedCategories, selectedAgency, searchQuery, sortBy])
 
   const toggleCategory = (slug: string) => {
     setSelectedCategories((prev) =>
@@ -435,7 +465,15 @@ export default function OpenTendersClient() {
           </p>
         </div>
 
-        {filtered.length === 0 ? (
+        {loading ? (
+          <div className="py-16 text-center text-sm text-muted-foreground">
+            Loading live open Approaches to Market from AusTender…
+          </div>
+        ) : fetchError ? (
+          <div className="rounded-xl border border-amber-200 bg-amber-50/60 p-6 text-center text-sm text-amber-800">
+            Live AusTender ATM feed temporarily unavailable ({fetchError}).
+          </div>
+        ) : filtered.length === 0 ? (
           <EmptyState onClear={clearAll} />
         ) : (
           <div className="grid md:grid-cols-2 gap-4">
@@ -449,16 +487,15 @@ export default function OpenTendersClient() {
       {/* Footer CTA */}
       <section className="border-t bg-muted/30 py-12 px-4">
         <div className="max-w-xl mx-auto text-center space-y-3">
-          <h2 className="text-xl font-bold">Get alerts before deadlines</h2>
+          <h2 className="text-xl font-bold">Request a tailored Federal slice</h2>
           <p className="text-sm text-muted-foreground">
-            We&apos;ll email you the top open tenders matching your business —
-            free, every Monday.
+            Leave your work email to scope a verified Federal AusTender renewal &amp; ATM brief for your capability areas (nasyhub).
           </p>
           <div className="pt-2">
             <EmailCaptureForm source="tenders-open-footer" />
           </div>
           <p className="text-xs text-muted-foreground">
-            No spam. Unsubscribe anytime.
+            Federal AusTender live today · State portals scoped per engagement.
           </p>
         </div>
       </section>

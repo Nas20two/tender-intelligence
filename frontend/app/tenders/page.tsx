@@ -149,7 +149,7 @@ export default async function TendersLanding() {
         </div>
         {fetchError && (
           <p className="max-w-5xl mx-auto mt-2 text-xs text-amber-600 text-center">
-            ⚠ Live feed unavailable ({fetchError}). Data shown is from cache.
+            ⚠ Live AusTender feed temporarily unavailable ({fetchError}). Please retry shortly.
           </p>
         )}
       </section>
@@ -268,12 +268,12 @@ export default async function TendersLanding() {
         </div>
       </section>
 
-      {/* Email Capture */}
+      {/* Lead Capture */}
       <section className="bg-white border-y py-12 px-4">
         <div className="max-w-xl mx-auto text-center">
-          <h2 className="text-2xl font-bold mb-3">Get Weekly Tender Alerts</h2>
+          <h2 className="text-2xl font-bold mb-3">Request a Tailored Federal Renewal Slice</h2>
           <p className="text-muted-foreground mb-6">
-            Enter your email and we&apos;ll send you the top 5 tenders matching your business &mdash; free, every Monday.
+            Leave your work email and we&apos;ll follow up to scope a verified Federal AusTender slice matched to your capability areas (nasyhub).
           </p>
           <EmailCaptureForm />
         </div>

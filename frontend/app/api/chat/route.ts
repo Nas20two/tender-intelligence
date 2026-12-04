@@ -48,10 +48,15 @@ export async function POST(req: Request) {
     if (MCP_SERVER_URL) {
       try {
         console.log("[API] Trying MCP server at:", MCP_SERVER_URL);
+        const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+        if (process.env.MCP_AUTH_TOKEN) {
+          headers['Authorization'] = `Bearer ${process.env.MCP_AUTH_TOKEN}`;
+        }
         const mcpResponse = await fetch(`${MCP_SERVER_URL}/api/search`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ keyword: searchKeyword, daysBack: 30 })
+          headers,
+          body: JSON.stringify({ keyword: searchKeyword, daysBack: 30 }),
+          signal: AbortSignal.timeout(10_000),
         });
 
         if (mcpResponse.ok) {

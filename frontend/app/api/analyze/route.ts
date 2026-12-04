@@ -63,11 +63,15 @@ export async function POST(req: Request) {
       );
     }
 
-    // If no OpenRouter key, return mock analysis for demo
+    // Fail honestly if OpenRouter key is not configured — never emit fabricated win probabilities
     if (!OPENROUTER_API_KEY) {
-      console.log('[Analyze] No OpenRouter key, returning mock analysis');
-      const mockAnalysis = generateMockAnalysis(tender);
-      return NextResponse.json({ analysis: mockAnalysis, source: 'mock' });
+      return NextResponse.json(
+        {
+          error: 'AI analysis is not configured on this environment (OPENROUTER_API_KEY missing).',
+          source: 'unavailable',
+        },
+        { status: 503 }
+      );
     }
 
     // Build the analysis prompt
@@ -114,13 +118,13 @@ Respond ONLY with valid JSON, no markdown formatting.`
     if (!response.ok) {
       const error = await response.text();
       console.error('[Analyze] OpenRouter error:', error);
-      // Fallback to mock analysis
-      const mockAnalysis = generateMockAnalysis(tender);
-      return NextResponse.json({ 
-        analysis: mockAnalysis, 
-        source: 'mock-fallback',
-        error: 'LLM service unavailable'
-      });
+      return NextResponse.json(
+        {
+          error: 'Upstream AI analysis service is temporarily unavailable.',
+          source: 'unavailable',
+        },
+        { status: 502 }
+      );
     }
 
     const data = await response.json();
@@ -140,8 +144,10 @@ Respond ONLY with valid JSON, no markdown formatting.`
       analysis = JSON.parse(jsonStr);
     } catch (e) {
       console.error('[Analyze] Failed to parse LLM response:', content);
-      // Fallback to mock
-      analysis = generateMockAnalysis(tender);
+      return NextResponse.json(
+        { error: 'AI response could not be parsed as structured JSON.', source: 'parse-error' },
+        { status: 502 }
+      );
     }
 
     return NextResponse.json({ 

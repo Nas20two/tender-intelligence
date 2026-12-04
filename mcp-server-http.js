@@ -17,24 +17,43 @@ import { searchAusTender } from "./frontend/lib/search-austender.ts";
 const app = express();
 const PORT = process.env.MCP_PORT || 3001;
 
-// Enable CORS for frontend access
+const ALLOWED_ORIGIN = process.env.MCP_ALLOWED_ORIGIN || "https://tenders.nasyhub.com";
+const MCP_AUTH_TOKEN = process.env.MCP_AUTH_TOKEN || "";
+
+// Pin CORS to allowed frontend origin
 app.use((req, res, next) => {
-  res.header('Access-Control-Allow-Origin', '*');
-  res.header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-  res.header('Access-Control-Allow-Headers', 'Content-Type');
-  if (req.method === 'OPTIONS') {
-    return res.sendStatus(200);
+  const origin = req.headers.origin;
+  if (origin && origin === ALLOWED_ORIGIN) {
+    res.header("Access-Control-Allow-Origin", ALLOWED_ORIGIN);
+    res.header("Vary", "Origin");
+  }
+  res.header("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+  res.header("Access-Control-Allow-Headers", "Content-Type, Authorization");
+  if (req.method === "OPTIONS") {
+    return res.sendStatus(204);
   }
   next();
 });
 
 app.use(express.json());
 
+// Bearer auth guard on all operational endpoints (fail closed if token unset)
+function requireAuth(req, res, next) {
+  if (!MCP_AUTH_TOKEN) {
+    return res.status(503).json({ error: "MCP_AUTH_TOKEN is not configured" });
+  }
+  const auth = req.headers.authorization || "";
+  if (auth !== `Bearer ${MCP_AUTH_TOKEN}`) {
+    return res.status(401).json({ error: "Unauthorized" });
+  }
+  next();
+}
+
 // Store active transports
 const transports = new Map();
 
 // SSE endpoint for MCP connection
-app.get("/sse", async (req, res) => {
+app.get("/sse", requireAuth, async (req, res) => {
   const transport = new SSEServerTransport("/messages", res);
   transports.set(transport.sessionId, transport);
   
@@ -46,7 +65,7 @@ app.get("/sse", async (req, res) => {
 });
 
 // Message endpoint for MCP
-app.post("/messages", async (req, res) => {
+app.post("/messages", requireAuth, async (req, res) => {
   const sessionId = req.query.sessionId;
   const transport = transports.get(sessionId);
   
@@ -63,7 +82,7 @@ app.get("/health", (req, res) => {
 });
 
 // Direct API endpoint for tender search
-app.post("/api/search", async (req, res) => {
+app.post("/api/search", requireAuth, async (req, res) => {
   try {
     const { keyword = "", daysBack = 30 } = req.body;
     const tenders = await searchAusTender(keyword, daysBack);
