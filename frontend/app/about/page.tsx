@@ -37,7 +37,7 @@ export default function AboutPage() {
           </li>
           <li className="flex items-start gap-2">
             <CheckCircle className="w-4 h-4 text-[#8A6D46] mt-0.5 shrink-0" />
-            <span className="text-muted-foreground">Federal AusTender is live today. State portals (NSW, VIC, QLD) are scoped per engagement.</span>
+            <span className="text-muted-foreground">Australian Federal procurement (AusTender) live today. State portals — NSW, VIC, QLD, WA, SA, TAS, ACT, NT — can be added, scoped per engagement.</span>
           </li>
         </ul>
       </div>

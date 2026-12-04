@@ -43,22 +43,22 @@ export default function EmailCaptureForm({ source = "ti-hero" }: { source?: stri
   return (
     <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-3 max-w-md mx-auto">
       <div className="relative flex-1">
-        <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+        <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
         <input
           type="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="you@company.com"
           required
-          className="w-full pl-10 pr-4 py-3 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="w-full pl-10 pr-4 py-3 bg-background text-foreground border border-[#D6CFC2] rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary"
         />
       </div>
       <button
         type="submit"
         disabled={loading}
-        className="px-6 py-3 bg-blue-600 text-white font-semibold rounded-xl hover:bg-blue-700 transition disabled:opacity-50"
+        className="px-6 py-3 bg-primary text-primary-foreground font-semibold rounded-xl hover:bg-primary/90 transition disabled:opacity-50"
       >
-        {loading ? "Subscribing..." : "Get Alerts"}
+        {loading ? "Sending..." : "Request Slice"}
       </button>
       {error && <p className="text-sm text-red-500 w-full text-center">{error}</p>}
     </form>

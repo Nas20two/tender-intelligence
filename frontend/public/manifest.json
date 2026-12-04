@@ -1,11 +1,11 @@
 {
-  "name": "Tender Intelligence",
-  "short_name": "TenderIntel",
-  "description": "AI-powered government tender discovery and analysis platform",
+  "name": "nasyhub · Tender Intelligence",
+  "short_name": "nasyhub TI",
+  "description": "Pre-RFT Australian Federal procurement intelligence by nasyhub",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#2563eb",
+  "background_color": "#FAF9F6",
+  "theme_color": "#0F3D56",
   "orientation": "portrait-primary",
   "scope": "/",
   "icons": [

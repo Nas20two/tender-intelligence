@@ -129,7 +129,7 @@ export default function Home() {
           <p className="text-sm text-muted-foreground leading-relaxed max-w-2xl mx-auto">
             Need a filtered Federal renewal slice for your capability areas or advisory clients?
             Every delivered row is verified against the public AusTender OCDS API with clickable CN ID provenance.
-            Federal AusTender is live today; state portals (NSW, VIC, QLD) are scoped per engagement.
+            Australian Federal procurement (AusTender) live today. State portals — NSW, VIC, QLD, WA, SA, TAS, ACT, NT — can be added, scoped per engagement.
           </p>
           <Link
             href="/tenders"
